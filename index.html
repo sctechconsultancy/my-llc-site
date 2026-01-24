@@ -10,128 +10,143 @@
 <head>\
   <meta charset="UTF-8" />\
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
-  <title>Your LLC Name</title>\
+  <title>SC TECH CONSULTANCY LLC</title>\
   <link rel="stylesheet" href="styles.css" />\
 </head>\
+\
 <body>\
   <header class="site-header">\
-    <div class="container header-content">\
-      <div class="logo-block">\
-        <img src="logo.png" alt="Your LLC Logo" class="logo" />\
-        <div class="brand-text">\
-          <h1>Your LLC Name</h1>\
-          <p class="tagline">Premium professional services for modern businesses.</p>\
-        </div>\
+    <div class="logo-wrap">\
+      <img src="logo.png" alt="SC TECH CONSULTANCY LLC Logo" class="logo" />\
+      <div class="brand-text">\
+        <h1>SC TECH CONSULTANCY LLC</h1>\
+        <p class="tagline">Transforming Business Through Intelligent Technology</p>\
       </div>\
-      <nav class="main-nav">\
-        <a href="#about">About</a>\
-        <a href="#services">Services</a>\
-        <a href="#contact">Contact</a>\
-      </nav>\
     </div>\
+\
+    <nav class="top-nav">\
+      <a href="#about">About</a>\
+      <a href="#services">Services</a>\
+      <a href="#contact">Contact</a>\
+    </nav>\
   </header>\
 \
   <main>\
     <section class="hero">\
-      <div class="container hero-content">\
-        <div class="hero-card">\
-          <h2>Trusted solutions for your most important work.</h2>\
-          <p>\
-            Your LLC delivers reliable, high\uc0\u8209 quality services with a focus on clarity, execution, and long\u8209 term partnership.\
-          </p>\
-          <a href="#contact" class="primary-button">Request a consultation</a>\
-        </div>\
+      <div class="hero-content">\
+        <h2>Technology Consulting That Accelerates Your Business</h2>\
+        <p>\
+          We help organizations modernize, automate, and scale through strategic\
+          technology solutions tailored to real-world business needs.\
+        </p>\
+        <a href="#contact" class="primary-btn">Request a Consultation</a>\
       </div>\
     </section>\
 \
-    <section id="about" class="section">\
-      <div class="container">\
-        <h2>About</h2>\
+    <section id="about" class="content-section">\
+      <div class="section-inner">\
+        <h2>About Us</h2>\
         <p>\
-          Your LLC is a professional services firm dedicated to helping clients achieve measurable results with a high standard of quality and integrity.\
+          SC TECH CONSULTANCY LLC is a modern technology consulting firm dedicated\
+          to helping businesses navigate digital transformation with clarity and\
+          confidence. We combine strategic insight with hands-on technical expertise\
+          to deliver solutions that improve efficiency, strengthen infrastructure,\
+          and support long-term growth.\
         </p>\
       </div>\
     </section>\
 \
-    <section id="services" class="section section-alt">\
-      <div class="container">\
-        <h2>Services</h2>\
-        <div class="grid">\
-          <article class="card">\
-            <h3>Service One</h3>\
+    <section id="services" class="content-section alt">\
+      <div class="section-inner">\
+        <h2>Our Services</h2>\
+\
+        <div class="cards">\
+          <div class="card">\
+            <h3>IT Strategy & Digital Transformation</h3>\
             <p>\
-              A concise description of your primary offering and the value it creates for clients.\
+              Build a clear technology roadmap, modernize legacy systems, and adopt\
+              scalable, secure digital solutions.\
             </p>\
-          </article>\
-          <article class="card">\
-            <h3>Service Two</h3>\
+          </div>\
+\
+          <div class="card">\
+            <h3>Cloud Architecture & Migration</h3>\
             <p>\
-              A short explanation of a complementary service that supports your core work.\
+              Design, migrate, and optimize cloud environments that improve\
+              performance, security, and cost efficiency.\
             </p>\
-          </article>\
-          <article class="card">\
-            <h3>Service Three</h3>\
+          </div>\
+\
+          <div class="card">\
+            <h3>Automation & Workflow Optimization</h3>\
             <p>\
-              An additional service or specialized capability your LLC provides.\
+              Streamline operations using automation and intelligent tools that\
+              reduce manual work and boost productivity.\
             </p>\
-          </article>\
+          </div>\
+\
+          <div class="card">\
+            <h3>Cybersecurity & Risk Management</h3>\
+            <p>\
+              Strengthen your security posture with assessments, best practices,\
+              and proactive risk mitigation strategies.\
+            </p>\
+          </div>\
+\
+          <div class="card">\
+            <h3>Technical Advisory & Implementation</h3>\
+            <p>\
+              Expert guidance and hands-on support for selecting and implementing\
+              the right technologies for your business.\
+            </p>\
+          </div>\
         </div>\
       </div>\
     </section>\
 \
-    <section id="contact" class="section">\
-      <div class="container">\
-        <h2>Contact</h2>\
-        <p>\
-          Share a few details below and we will follow up promptly.\
-        </p>\
+    <section id="contact" class="content-section contact-section">\
+      <div class="section-inner">\
+        <h2>Contact Us</h2>\
+        <p>Fill out the form and we\'92ll get back to you shortly.</p>\
 \
-        <form class="contact-form" method="POST" action="#">\
+        <form class="contact-form" action="https://formspree.io/f/your-endpoint" method="POST">\
           <div class="form-row">\
-            <div class="form-group">\
-              <label for="name">Name<span class="required">*</span></label>\
-              <input type="text" id="name" name="name" required />\
-            </div>\
-            <div class="form-group">\
-              <label for="email">Email<span class="required">*</span></label>\
-              <input type="email" id="email" name="email" required />\
-            </div>\
+            <label for="name">Name</label>\
+            <input id="name" name="name" type="text" required />\
           </div>\
 \
           <div class="form-row">\
-            <div class="form-group">\
-              <label for="phone">Contact number</label>\
-              <input type="tel" id="phone" name="phone" />\
-            </div>\
-            <div class="form-group">\
-              <label for="reason">Reason for contacting<span class="required">*</span></label>\
-              <input type="text" id="reason" name="reason" required />\
-            </div>\
+            <label for="email">Email</label>\
+            <input id="email" name="email" type="email" required />\
           </div>\
 \
-          <div class="form-group">\
-            <label for="message">Additional details</label>\
-            <textarea id="message" name="message" rows="4"></textarea>\
+          <div class="form-row">\
+            <label for="contact">Contact Number</label>\
+            <input id="contact" name="contact" type="tel" />\
           </div>\
 \
-          <button type="submit" class="primary-button">Submit</button>\
+          <div class="form-row">\
+            <label for="reason">Reason for Contact</label>\
+            <textarea id="reason" name="reason" rows="4" required></textarea>\
+          </div>\
+\
+          <button type="submit" class="primary-btn">Submit</button>\
         </form>\
+\
+        <div class="contact-details">\
+          <p><strong>Email:</strong> info@sctechconsultancy.com</p>\
+          <p><strong>Location:</strong> Prosper, Texas</p>\
+        </div>\
       </div>\
     </section>\
   </main>\
 \
   <footer class="site-footer">\
-    <div class="container footer-content">\
-      <p>\'a9 <span id="year"></span> Your LLC Name. All rights reserved.</p>\
-      <p>Prosper, Texas \'b7 contact@yourllc.com</p>\
-    </div>\
+    <p>\'a9 <span id="year"></span> SC TECH CONSULTANCY LLC. All rights reserved.</p>\
   </footer>\
 \
   <script>\
-    const yearElement = document.getElementById("year");\
-    if (yearElement) \{\
-      yearElement.textContent = new Date().getFullYear();\
-    \}\
+    document.getElementById("year").textContent = new Date().getFullYear();\
   </script>\
 </body>\
 </html>\
