@@ -102,7 +102,7 @@
         <h2>Contact Us</h2>
         <p>Fill out the form and we’ll get back to you shortly.</p>
 
-        <form class="contact-form" action="https://formspree.io/f/your-endpoint" method="POST">
+        <form class="contact-form" action="https://script.google.com/macros/s/AKfycbxX_lxCU3p3mnaLy5gQsr0Bd5Cj-KQUcN2Mo-hPfc3W8sNxepB0iaRrQ-Oz5KysxlsYeA/exec" method="POST">
           <div class="form-row">
             <label for="name">Name</label>
             <input id="name" name="name" type="text" required />
@@ -114,8 +114,8 @@
           </div>
 
           <div class="form-row">
-            <label for="contact">Contact Number</label>
-            <input id="contact" name="contact" type="tel" />
+            <label for="phone">Contact Number</label>
+            <input id="phone" name="contact" type="tel" />
           </div>
 
           <div class="form-row">
@@ -123,7 +123,11 @@
             <textarea id="reason" name="reason" rows="4" required></textarea>
           </div>
 
+          <!-- Spam trap: people never see this field, bots often fill it -->
+          <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none" />
+
           <button type="submit" class="primary-btn">Submit</button>
+          <p class="form-status" role="status"></p>
         </form>
 
         <div class="contact-details">
@@ -140,6 +144,29 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+
+    const form = document.querySelector(".contact-form");
+    const status = form.querySelector(".form-status");
+    const button = form.querySelector("button");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      status.textContent = "Sending...";
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new URLSearchParams(new FormData(form)),
+        });
+        const result = await response.json();
+        if (!result.ok) throw new Error("Not saved");
+        form.reset();
+        status.textContent = "Thank you. We received your message.";
+      } catch (error) {
+        status.textContent = "Sorry, your message was not sent. Please email info@sctechconsultancy.com.";
+      }
+      button.disabled = false;
+    });
   </script>
 </body>
 </html>
