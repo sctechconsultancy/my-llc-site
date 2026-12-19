@@ -149,6 +149,7 @@
     const form = document.querySelector(".contact-form");
     const status = form.querySelector(".form-status");
     const button = form.querySelector("button");
+    const loadedAt = Date.now();
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -157,7 +158,10 @@
       try {
         const response = await fetch(form.action, {
           method: "POST",
-          body: new URLSearchParams(new FormData(form)),
+          body: new URLSearchParams({
+            ...Object.fromEntries(new FormData(form)),
+            elapsed: String(Date.now() - loadedAt),
+          }),
         });
         const result = await response.json();
         if (!result.ok) throw new Error("Not saved");
