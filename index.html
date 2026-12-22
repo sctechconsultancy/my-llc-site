@@ -105,22 +105,24 @@
         <form class="contact-form" action="https://script.google.com/macros/s/AKfycbxX_lxCU3p3mnaLy5gQsr0Bd5Cj-KQUcN2Mo-hPfc3W8sNxepB0iaRrQ-Oz5KysxlsYeA/exec" method="POST">
           <div class="form-row">
             <label for="name">Name</label>
-            <input id="name" name="name" type="text" required />
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
 
           <div class="form-row">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" required />
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
+              pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Enter a full email address, such as name@example.com" required />
           </div>
 
           <div class="form-row">
             <label for="phone">Contact Number</label>
-            <input id="phone" name="contact" type="tel" />
+            <input id="phone" name="contact" type="tel" autocomplete="tel" maxlength="30"
+              pattern="(?=(?:\D*\d){7,15}\D*$)[0-9+\(\)\.\- ]+" title="Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots." />
           </div>
 
           <div class="form-row">
             <label for="reason">Reason for Contact</label>
-            <textarea id="reason" name="reason" rows="4" required></textarea>
+            <textarea id="reason" name="reason" rows="4" maxlength="2000" required></textarea>
           </div>
 
           <!-- Spam trap: people never see this field, bots often fill it -->
@@ -131,7 +133,7 @@
         </form>
 
         <div class="contact-details">
-          <p><strong>Email:</strong> hr@sctechconsultancy.com</p>
+          <p><strong>Email:</strong> <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
           <p><strong>Location:</strong> Celina, Texas</p>
         </div>
       </div>
@@ -139,7 +141,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+    <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
 
   <script>
@@ -150,13 +152,29 @@
     const button = form.querySelector("button");
     const loadedAt = Date.now();
 
+    // A field holding only spaces counts as empty
+    const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
+    textFields.forEach((field) => {
+      field.addEventListener("input", () => {
+        const blank = field.value !== "" && field.value.trim() === "";
+        field.setCustomValidity(blank ? "Please fill in this field." : "");
+      });
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      textFields.forEach((field) => { field.value = field.value.trim(); });
+      if (!form.reportValidity()) return;
+
+      // Stop waiting if the server does not answer
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
       button.disabled = true;
       status.textContent = "Sending...";
       try {
         const response = await fetch(form.action, {
           method: "POST",
+          signal: controller.signal,
           body: new URLSearchParams({
             ...Object.fromEntries(new FormData(form)),
             elapsed: String(Date.now() - loadedAt),
@@ -167,8 +185,11 @@
         form.reset();
         status.textContent = "Thank you. We received your message.";
       } catch (error) {
-        status.textContent = "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
+        status.textContent = error.name === "AbortError"
+          ? "Sorry, we could not confirm your message was sent. Please email hr@sctechconsultancy.com."
+          : "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
       }
+      clearTimeout(timer);
       button.disabled = false;
     });
   </script>

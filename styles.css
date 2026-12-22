@@ -29,8 +29,8 @@ body {
 }
 
 .logo {
-  width: 70px;
-  height: auto;
+  width: auto;
+  height: 64px;
 }
 
 .brand-text h1 {
@@ -142,10 +142,31 @@ body {
 
 .form-row input,
 .form-row textarea {
+  font: inherit;
   width: 100%;
   padding: 10px;
   border: 1px solid #bbb;
   border-radius: 5px;
+}
+
+button.primary-btn {
+  border: 0;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form-status {
+  margin-top: 10px;
+}
+
+.contact-details {
+  margin-top: 24px;
 }
 
 /* Footer */
@@ -154,11 +175,10 @@ body {
   padding: 20px;
   background: #003366;
   color: white;
-  margin-top: 40px;
 }
 
-/* Phones and small tablets */
-@media (max-width: 600px) {
+/* Header stacks before the menu would wrap */
+@media (max-width: 767px) {
   .site-header {
     flex-direction: column;
     align-items: flex-start;
@@ -166,14 +186,17 @@ body {
     padding: 16px 20px;
   }
 
-  .brand-text h1 {
-    font-size: 20px;
-    line-height: 1.3;
-  }
-
   .top-nav a {
     margin-left: 0;
     margin-right: 18px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  .brand-text h1 {
+    font-size: 20px;
+    line-height: 1.3;
   }
 
   .hero {
