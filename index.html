@@ -128,6 +128,9 @@
           <!-- Spam trap: people never see this field, bots often fill it -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none" />
 
+          <!-- Cloudflare Turnstile bot check. The site key is public; the secret key lives in Apps Script -->
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-theme="light" data-size="flexible"></div>
+
           <button type="submit" class="primary-btn">Submit</button>
           <p class="form-status" role="status"></p>
         </form>
@@ -143,6 +146,14 @@
   <footer class="site-footer">
     <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
+
+  <script>
+    // The full-width widget needs 300px, so use the small one on very narrow phones
+    if (window.innerWidth < 360) {
+      document.querySelector(".cf-turnstile").dataset.size = "compact";
+    }
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
@@ -165,6 +176,13 @@
       event.preventDefault();
       textFields.forEach((field) => { field.value = field.value.trim(); });
       if (!form.reportValidity()) return;
+
+      // Turnstile adds this hidden field once the visitor passes the check
+      const token = form.querySelector('[name="cf-turnstile-response"]');
+      if (!token || !token.value) {
+        status.textContent = "Please complete the security check, then press Submit. If you don't see it, email hr@sctechconsultancy.com.";
+        return;
+      }
 
       // Stop waiting if the server does not answer
       const controller = new AbortController();
@@ -190,6 +208,8 @@
           : "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
       }
       clearTimeout(timer);
+      // A token works only once, so get a fresh one for any further attempt
+      if (window.turnstile) window.turnstile.reset();
       button.disabled = false;
     });
   </script>
