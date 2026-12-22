@@ -149,6 +149,10 @@ body {
   border-radius: 5px;
 }
 
+.cf-turnstile {
+  margin-bottom: 15px;
+}
+
 button.primary-btn {
   border: 0;
   font: inherit;
