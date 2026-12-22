@@ -66,7 +66,7 @@
 
   <main>
     <section class="hero">
-      <div class="hero-content">
+      <div>
         <h2>Technology Consulting That Accelerates Your Business</h2>
         <p>
           We help organizations modernize, automate, and scale through strategic
@@ -137,7 +137,7 @@
       </div>
     </section>
 
-    <section id="contact" class="content-section contact-section">
+    <section id="contact" class="content-section">
       <div class="section-inner">
         <h2>Contact Us</h2>
         <p>Fill out the form and we’ll get back to you shortly.</p>
@@ -145,42 +145,55 @@
         <form class="contact-form" action="https://script.google.com/macros/s/AKfycbxX_lxCU3p3mnaLy5gQsr0Bd5Cj-KQUcN2Mo-hPfc3W8sNxepB0iaRrQ-Oz5KysxlsYeA/exec" method="POST">
           <div class="form-row">
             <label for="name">Name</label>
-            <input id="name" name="name" type="text" required />
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
 
           <div class="form-row">
             <label for="email">Email</label>
-            <input id="email" name="email" type="email" required />
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
+              pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Enter a full email address, such as name@example.com" required />
           </div>
 
           <div class="form-row">
             <label for="phone">Contact Number</label>
-            <input id="phone" name="contact" type="tel" />
+            <input id="phone" name="contact" type="tel" autocomplete="tel" maxlength="30"
+              pattern="(?=(?:\D*\d){7,15}\D*$)[0-9+\(\)\.\- ]+" title="Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots." />
           </div>
 
           <div class="form-row">
             <label for="reason">Reason for Contact</label>
-            <textarea id="reason" name="reason" rows="4" required></textarea>
+            <textarea id="reason" name="reason" rows="4" maxlength="2000" required></textarea>
           </div>
 
           <!-- Spam trap: people never see this field, bots often fill it -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none" />
+
+          <!-- Cloudflare Turnstile bot check. The site key is public; the secret key lives in Apps Script -->
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-theme="light" data-size="flexible"></div>
 
           <button type="submit" class="primary-btn">Submit</button>
           <p class="form-status" role="status"></p>
         </form>
 
         <div class="contact-details">
-          <p><strong>Email:</strong> hr@sctechconsultancy.com</p>
-          <p><strong>Location:</strong> Celina, Texas</p>
+          <p><strong>Email:</strong> <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
+          <p><strong>Location:</strong> USA </p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year"></span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+    <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
+
+  <script>
+    // The full-width widget needs 300px, so use the small one on very narrow phones
+    if (window.innerWidth < 360) {
+      document.querySelector(".cf-turnstile").dataset.size = "compact";
+    }
+  </script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
@@ -190,13 +203,36 @@
     const button = form.querySelector("button");
     const loadedAt = Date.now();
 
+    // A field holding only spaces counts as empty
+    const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
+    textFields.forEach((field) => {
+      field.addEventListener("input", () => {
+        const blank = field.value !== "" && field.value.trim() === "";
+        field.setCustomValidity(blank ? "Please fill in this field." : "");
+      });
+    });
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      textFields.forEach((field) => { field.value = field.value.trim(); });
+      if (!form.reportValidity()) return;
+
+      // Turnstile adds this hidden field once the visitor passes the check
+      const token = form.querySelector('[name="cf-turnstile-response"]');
+      if (!token || !token.value) {
+        status.textContent = "Please complete the security check, then press Submit. If you don't see it, email hr@sctechconsultancy.com.";
+        return;
+      }
+
+      // Stop waiting if the server does not answer
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
       button.disabled = true;
       status.textContent = "Sending...";
       try {
         const response = await fetch(form.action, {
           method: "POST",
+          signal: controller.signal,
           body: new URLSearchParams({
             ...Object.fromEntries(new FormData(form)),
             elapsed: String(Date.now() - loadedAt),
@@ -207,8 +243,13 @@
         form.reset();
         status.textContent = "Thank you. We received your message.";
       } catch (error) {
-        status.textContent = "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
+        status.textContent = error.name === "AbortError"
+          ? "Sorry, we could not confirm your message was sent. Please email hr@sctechconsultancy.com."
+          : "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
       }
+      clearTimeout(timer);
+      // A token works only once, so get a fresh one for any further attempt
+      if (window.turnstile) window.turnstile.reset();
       button.disabled = false;
     });
   </script>
