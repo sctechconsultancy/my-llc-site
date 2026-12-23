@@ -42,7 +42,7 @@
   </script>
 
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 
 <body>
@@ -149,7 +149,7 @@
       <div class="wrap split">
         <div class="contact-intro">
           <h2>Contact Us</h2>
-          <p>Fill out the form and we’ll get back to you shortly.</p>
+          <p>Fill out the form and we’ll reply within 4&nbsp;business days.</p>
           <div class="contact-details">
             <p><strong>Email:</strong> <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
             <p><strong>Location:</strong> USA</p>
@@ -201,6 +201,8 @@
           <!-- Cloudflare Turnstile bot check. The site key is public; the secret key lives in Apps Script -->
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-action="contact-form" data-theme="light" data-size="flexible"></div>
 
+          <p class="form-note">Our <a href="/privacy.html">Privacy Policy</a> explains how we use your details.</p>
+
           <button type="submit" class="primary-btn">Send Message</button>
           <p class="form-status" role="status"></p>
         </form>
@@ -209,7 +211,10 @@
   </main>
 
   <footer class="site-footer">
-    <p class="wrap">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+    <div class="wrap footer-inner">
+      <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+      <a href="/privacy.html">Privacy Policy</a>
+    </div>
   </footer>
 
   <!-- site.js must stay before Turnstile, because it sets the widget size -->
