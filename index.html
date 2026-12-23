@@ -41,42 +41,48 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 
 <body>
-  <header class="site-header">
-    <div class="logo-wrap">
-      <img src="logo.png" alt="SC TECH CONSULTANCY LLC Logo" class="logo" />
-      <div class="brand-text">
-        <h1>SC TECH CONSULTANCY LLC</h1>
-        <p class="tagline">Transforming Business Through Intelligent Technology</p>
-      </div>
-    </div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <nav class="top-nav">
-      <a href="#about">About</a>
-      <a href="#services">Services</a>
-      <a href="#contact">Contact</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/logo.png" alt="" class="logo" width="173" height="257" />
+        <span>
+          <span class="brand-name">SC TECH CONSULTANCY LLC</span>
+          <span class="tagline">Transforming Business Through Intelligent Technology</span>
+        </span>
+      </a>
+
+      <nav class="top-nav" aria-label="Main">
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
   </header>
 
-  <main>
+  <main id="main">
     <section class="hero">
-      <div>
-        <h2>Technology Consulting That Accelerates Your Business</h2>
+      <div class="wrap hero-text">
+        <h1>Technology Consulting That Accelerates Your Business</h1>
         <p>
           We help organizations modernize, automate, and scale through strategic
           technology solutions tailored to real-world business needs.
         </p>
         <a href="#contact" class="primary-btn">Request a Consultation</a>
       </div>
+      <img src="hero-lines.svg" alt="" class="hero-art" width="640" height="380" />
     </section>
 
     <section id="about" class="content-section">
-      <div class="section-inner">
+      <div class="wrap split">
         <h2>About Us</h2>
-        <p>
+        <p class="about-text">
           SC TECH CONSULTANCY LLC is a modern technology consulting firm dedicated
           to helping businesses navigate digital transformation with clarity and
           confidence. We combine strategic insight with hands-on technical expertise
@@ -87,12 +93,13 @@
     </section>
 
     <section id="services" class="content-section alt">
-      <div class="section-inner">
+      <div class="wrap">
         <h2>Our Services</h2>
 
         <div class="cards">
           <div class="card">
-            <h3>IT Strategy & Digital Transformation</h3>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32c0-10 24-6 24-16"/><circle cx="8" cy="34" r="2.5"/><path class="mark" d="M32 14V4l-9 4 9 3"/></svg>
+            <h3>IT Strategy &amp; Digital Transformation</h3>
             <p>
               Build a clear technology roadmap, modernize legacy systems, and adopt
               scalable, secure digital solutions.
@@ -100,7 +107,8 @@
           </div>
 
           <div class="card">
-            <h3>Cloud Architecture & Migration</h3>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 29a7.5 7.5 0 0 1-.8-15A10 10 0 0 1 30 15.5a7 7 0 0 1-1.5 13.5"/><path class="mark" d="M20 35V21m-5 5 5-5 5 5"/></svg>
+            <h3>Cloud Architecture &amp; Migration</h3>
             <p>
               Design, migrate, and optimize cloud environments that improve
               performance, security, and cost efficiency.
@@ -108,7 +116,8 @@
           </div>
 
           <div class="card">
-            <h3>Automation & Workflow Optimization</h3>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M33 17A13.5 13.5 0 0 0 9 12M7 23a13.5 13.5 0 0 0 24 5"/><path d="M9 5v7h7M31 35v-7h-7"/><path class="mark" d="M20 14v6l4 3"/></svg>
+            <h3>Automation &amp; Workflow Optimization</h3>
             <p>
               Streamline operations using automation and intelligent tools that
               reduce manual work and boost productivity.
@@ -116,7 +125,8 @@
           </div>
 
           <div class="card">
-            <h3>Cybersecurity & Risk Management</h3>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 9v10c0 8-5.5 14-13 17C12.5 33 7 27 7 19V9z"/><path class="mark" d="m14 19.5 4.5 4.5 8-9"/></svg>
+            <h3>Cybersecurity &amp; Risk Management</h3>
             <p>
               Strengthen your security posture with assessments, best practices,
               and proactive risk mitigation strategies.
@@ -124,7 +134,8 @@
           </div>
 
           <div class="card">
-            <h3>Technical Advisory & Implementation</h3>
+            <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 7h30v21H19l-8 7v-7H5z"/><path class="mark" d="M12 15h16M12 21h10"/></svg>
+            <h3>Technical Advisory &amp; Implementation</h3>
             <p>
               Expert guidance and hands-on support for selecting and implementing
               the right technologies for your business.
@@ -135,31 +146,53 @@
     </section>
 
     <section id="contact" class="content-section">
-      <div class="section-inner">
-        <h2>Contact Us</h2>
-        <p>Fill out the form and we’ll get back to you shortly.</p>
+      <div class="wrap split">
+        <div class="contact-intro">
+          <h2>Contact Us</h2>
+          <p>Fill out the form and we’ll get back to you shortly.</p>
+          <div class="contact-details">
+            <p><strong>Email:</strong> <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
+            <p><strong>Location:</strong> USA</p>
+          </div>
+        </div>
 
         <form class="contact-form" action="https://script.google.com/macros/s/AKfycbxX_lxCU3p3mnaLy5gQsr0Bd5Cj-KQUcN2Mo-hPfc3W8sNxepB0iaRrQ-Oz5KysxlsYeA/exec" method="POST">
+          <p class="form-note">Fields marked <span class="req">*</span> are required.</p>
+
           <div class="form-row">
-            <label for="name">Name</label>
+            <label for="name">Name <span class="req" aria-hidden="true">*</span></label>
             <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
           </div>
 
           <div class="form-row">
-            <label for="email">Email</label>
+            <label for="email">Email <span class="req" aria-hidden="true">*</span></label>
             <input id="email" name="email" type="email" autocomplete="email" maxlength="254"
               pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Enter a full email address, such as name@example.com" required />
           </div>
 
           <div class="form-row">
-            <label for="phone">Contact Number</label>
+            <label for="phone">Contact Number <span class="optional">(optional)</span></label>
             <input id="phone" name="contact" type="tel" autocomplete="tel" maxlength="30"
               pattern="(?=(?:\D*\d){7,15}\D*$)[0-9+\(\)\.\- ]+" title="Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots." />
           </div>
 
+          <!-- No name attribute: site.js adds the choice to the top of the message -->
           <div class="form-row">
-            <label for="reason">Reason for Contact</label>
-            <textarea id="reason" name="reason" rows="4" maxlength="2000" required></textarea>
+            <label for="service">Service <span class="optional">(optional)</span></label>
+            <select id="service">
+              <option value="">Choose a service</option>
+              <option>IT Strategy &amp; Digital Transformation</option>
+              <option>Cloud Architecture &amp; Migration</option>
+              <option>Automation &amp; Workflow Optimization</option>
+              <option>Cybersecurity &amp; Risk Management</option>
+              <option>Technical Advisory &amp; Implementation</option>
+              <option>Something else</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="reason">Reason for Contact <span class="req" aria-hidden="true">*</span></label>
+            <textarea id="reason" name="reason" rows="5" maxlength="1900" required></textarea>
           </div>
 
           <!-- Spam trap: people never see this field, bots often fill it -->
@@ -168,24 +201,19 @@
           <!-- Cloudflare Turnstile bot check. The site key is public; the secret key lives in Apps Script -->
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-action="contact-form" data-theme="light" data-size="flexible"></div>
 
-          <button type="submit" class="primary-btn">Submit</button>
+          <button type="submit" class="primary-btn">Send Message</button>
           <p class="form-status" role="status"></p>
         </form>
-
-        <div class="contact-details">
-          <p><strong>Email:</strong> <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
-          <p><strong>Location:</strong> USA </p>
-        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+    <p class="wrap">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
 
   <!-- site.js must stay before Turnstile, because it sets the widget size -->
-  <script src="site.js"></script>
+  <script src="site.js?v=2"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <!-- Rating chatbot -->
