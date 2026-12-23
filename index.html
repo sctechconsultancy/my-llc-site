@@ -247,9 +247,13 @@
       }
       clearTimeout(timer);
       // A token works only once, so get a fresh one for any further attempt
-      if (window.turnstile) window.turnstile.reset();
+      if (window.turnstile) window.turnstile.reset(".cf-turnstile");
       button.disabled = false;
     });
   </script>
+
+  <!-- Rating chatbot -->
+  <link rel="stylesheet" href="chatbot.css" />
+  <script src="chatbot.js" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-api="https://rating-api.hr-c49.workers.dev" defer></script>
 </body>
 </html>
