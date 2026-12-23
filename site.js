@@ -15,6 +15,17 @@ const loadedAt = Date.now();
 // Read the address from the page, so it is written in only one place
 const contactEmail = () => document.querySelector(".contact-details a").textContent;
 
+// Links on the service pages (/?service=...) choose that service in the form
+const services = {
+  "it-strategy": "IT Strategy & Digital Transformation",
+  "cloud-migration": "Cloud Architecture & Migration",
+  "automation": "Automation & Workflow Optimization",
+  "cybersecurity": "Cybersecurity & Risk Management",
+  "technical-advisory": "Technical Advisory & Implementation",
+};
+const asked = new URLSearchParams(location.search).get("service");
+if (Object.hasOwn(services, asked)) form.querySelector("#service").value = services[asked];
+
 // A field holding only spaces counts as empty
 const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
 textFields.forEach((field) => {
