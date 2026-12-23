@@ -32,9 +32,14 @@ form.addEventListener("submit", async (event) => {
   // Turnstile adds this hidden field once the visitor passes the check
   const token = form.querySelector('[name="cf-turnstile-response"]');
   if (!token || !token.value) {
-    status.textContent = `Please complete the security check, then press Submit. If you don't see it, email ${contactEmail()}.`;
+    status.textContent = `Please complete the security check, then press Send Message. If you don't see it, email ${contactEmail()}.`;
     return;
   }
+
+  // The chosen service goes at the top of the message, so the sheet needs no new column
+  const data = Object.fromEntries(new FormData(form));
+  const service = form.querySelector("#service").value;
+  if (service) data.reason = `Service: ${service}\n\n${data.reason}`;
 
   // Stop waiting if the server does not answer
   const controller = new AbortController();
@@ -46,7 +51,7 @@ form.addEventListener("submit", async (event) => {
       method: "POST",
       signal: controller.signal,
       body: new URLSearchParams({
-        ...Object.fromEntries(new FormData(form)),
+        ...data,
         elapsed: String(Date.now() - loadedAt),
       }),
     });

@@ -5,7 +5,7 @@
   right: 20px;
   bottom: 20px;
   z-index: 99999;
-  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 16px/1.45 "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   color: #1f2937;
 }
 .rcb *, .rcb *::before { box-sizing: border-box; }
@@ -20,7 +20,7 @@
   height: 60px;
   margin-left: auto !important;
   padding: 0;
-  border: 0;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: var(--rcb-color);
   color: #fff;
