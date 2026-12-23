@@ -1,0 +1,66 @@
+// Homepage script: footer year and contact form
+
+// The full-width widget needs 300px, so use the small one on very narrow phones
+if (window.innerWidth < 360) {
+  document.querySelector(".cf-turnstile").dataset.size = "compact";
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+
+const form = document.querySelector(".contact-form");
+const status = form.querySelector(".form-status");
+const button = form.querySelector("button");
+const loadedAt = Date.now();
+
+// Read the address from the page, so it is written in only one place
+const contactEmail = () => document.querySelector(".contact-details a").textContent;
+
+// A field holding only spaces counts as empty
+const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
+textFields.forEach((field) => {
+  field.addEventListener("input", () => {
+    const blank = field.value !== "" && field.value.trim() === "";
+    field.setCustomValidity(blank ? "Please fill in this field." : "");
+  });
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  textFields.forEach((field) => { field.value = field.value.trim(); });
+  if (!form.reportValidity()) return;
+
+  // Turnstile adds this hidden field once the visitor passes the check
+  const token = form.querySelector('[name="cf-turnstile-response"]');
+  if (!token || !token.value) {
+    status.textContent = `Please complete the security check, then press Submit. If you don't see it, email ${contactEmail()}.`;
+    return;
+  }
+
+  // Stop waiting if the server does not answer
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  button.disabled = true;
+  status.textContent = "Sending...";
+  try {
+    const response = await fetch(form.action, {
+      method: "POST",
+      signal: controller.signal,
+      body: new URLSearchParams({
+        ...Object.fromEntries(new FormData(form)),
+        elapsed: String(Date.now() - loadedAt),
+      }),
+    });
+    const result = await response.json();
+    if (!result.ok) throw new Error("Not saved");
+    form.reset();
+    status.textContent = "Thank you. We received your message.";
+  } catch (error) {
+    status.textContent = error.name === "AbortError"
+      ? `Sorry, we could not confirm your message was sent. Please email ${contactEmail()}.`
+      : `Sorry, your message was not sent. Please email ${contactEmail()}.`;
+  }
+  clearTimeout(timer);
+  // A token works only once, so get a fresh one for any further attempt
+  if (window.turnstile) window.turnstile.reset(".cf-turnstile");
+  button.disabled = false;
+});
