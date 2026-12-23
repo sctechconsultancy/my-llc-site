@@ -221,6 +221,7 @@ h3 {
 }
 
 .about-text {
+  text-wrap: pretty;
   max-width: 36em;
   font-size: 19px;
 }
@@ -269,6 +270,7 @@ h3 {
 }
 
 .card p {
+  text-wrap: pretty;
   max-width: 34em;
 }
 
@@ -354,18 +356,21 @@ h3 {
   color: white;
 }
 
-@media (max-width: 900px) {
-  .hero-text {
-    padding-block: 72px;
-  }
-
+/* Keep the text clear of the artwork */
+@media (max-width: 1240px) {
   .hero h1,
   .hero p {
     max-width: 54%;
   }
 
   .hero-art {
-    width: 42%;
+    width: 41%;
+  }
+}
+
+@media (max-width: 900px) {
+  .hero-text {
+    padding-block: 72px;
   }
 
   .card,
@@ -429,6 +434,11 @@ h3 {
 
   .content-section {
     padding-block: 56px;
+  }
+
+  /* Room for the chatbot button */
+  .site-footer .wrap {
+    padding-right: 72px;
   }
 
   .content-section h2 {
