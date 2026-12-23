@@ -1,0 +1,93 @@
+/* Change --rcb-color to your brand color. Keep it dark enough for white text. */
+.rcb {
+  --rcb-color: #003366;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 99999;
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #1f2937;
+}
+.rcb *, .rcb *::before { box-sizing: border-box; }
+.rcb [hidden] { display: none !important; }
+.rcb button { font: inherit; cursor: pointer; margin: 0; }
+.rcb button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
+.rcb-launcher {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-left: auto !important;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rcb-color);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / .28);
+}
+.rcb-launcher:hover { filter: brightness(1.12); }
+
+.rcb-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(350px, calc(100vw - 40px));
+  max-height: min(520px, calc(100vh - 120px));
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(0 0 0 / .25);
+}
+.rcb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  background: var(--rcb-color);
+  color: #fff;
+}
+.rcb-close {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  font-size: 26px !important;
+  line-height: 1 !important;
+}
+.rcb-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow-y: auto;
+}
+.rcb-msg {
+  max-width: 88%;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 14px;
+}
+.rcb-bot { align-self: flex-start; background: #f1f5f9; border-bottom-left-radius: 4px; }
+.rcb-user { align-self: flex-end; background: var(--rcb-color); color: #fff; border-bottom-right-radius: 4px; }
+
+.rcb-choices { display: flex; gap: 8px; }
+.rcb-choices button {
+  flex: 1;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 1.5px solid var(--rcb-color);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--rcb-color);
+  font-weight: 600;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .rcb-choices button:hover { background: var(--rcb-color); color: #fff; }
+}
+.rcb-check { padding: 0 16px; }
+.rcb-check:not(:empty) { padding-bottom: 12px; }
