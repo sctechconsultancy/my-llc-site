@@ -43,6 +43,8 @@ a {
 }
 
 .hero :focus-visible,
+.service-top :focus-visible,
+.ready :focus-visible,
 .site-footer :focus-visible {
   outline-color: white;
 }
@@ -236,6 +238,8 @@ h3 {
 }
 
 .card {
+  display: flex;
+  flex-direction: column;
   grid-column: span 2;
   padding: 28px;
   background: white;
@@ -292,6 +296,98 @@ h3 {
 
 .card li::marker {
   color: #e0a800;
+}
+
+.card .more {
+  margin-top: auto;
+  padding-top: 20px;
+  font-weight: 600;
+}
+
+/* Service pages */
+.service-top,
+.ready {
+  background: var(--navy);
+  color: white;
+}
+
+.service-top {
+  padding-block: 72px;
+}
+
+.service-top svg {
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 20px;
+  fill: none;
+  stroke: white;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.service-top .mark {
+  stroke: var(--yellow);
+  stroke-width: 3;
+}
+
+.service-top h1 {
+  max-width: 16em;
+  margin-bottom: 18px;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: white;
+}
+
+.service-top p,
+.ready p {
+  max-width: 34em;
+  margin-bottom: 28px;
+  font-size: 19px;
+  text-wrap: pretty;
+  color: #dbe7f3;
+}
+
+.ready {
+  padding-block: 64px;
+  border-bottom: 1px solid #4d7199;
+}
+
+.ready h2 {
+  margin-bottom: 10px;
+  font-size: 32px;
+  color: white;
+}
+
+.plain-list {
+  max-width: 38em;
+  padding-left: 20px;
+  font-size: 18px;
+}
+
+.plain-list li {
+  margin-bottom: 10px;
+  text-wrap: pretty;
+}
+
+.plain-list li::marker {
+  color: #e0a800;
+}
+
+.tasks h3 {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.tasks p {
+  max-width: 38em;
+  text-wrap: pretty;
+}
+
+.tasks p + h3 {
+  margin-top: 26px;
 }
 
 /* Approach: four steps on one line */
@@ -483,19 +579,52 @@ h3 {
 
 /* Footer */
 .site-footer {
-  padding-block: 28px;
+  padding-block: 52px 28px;
+  font-size: 16px;
   background: var(--navy);
   color: white;
 }
 
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1.5fr 0.9fr 1.3fr;
+  gap: 32px 40px;
+}
+
+.site-footer h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  color: white;
+}
+
+.site-footer ul {
+  list-style: none;
+}
+
+.site-footer li {
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.footer-grid p {
+  max-width: 24em;
+}
+
+.footer-name {
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.copyright {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid #4d7199;
 }
 
 .site-footer a {
   color: white;
+  text-decoration-color: #7fb2e6;
+  text-underline-offset: 3px;
 }
 
 /* Keep the text clear of the artwork */
@@ -530,6 +659,10 @@ h3 {
 
   .card:last-child {
     grid-column: 1 / -1;
+  }
+
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -609,7 +742,7 @@ h3 {
   }
 
   /* Room for the chatbot button */
-  .site-footer .wrap {
+  .copyright {
     padding-right: 72px;
   }
 
@@ -617,8 +750,14 @@ h3 {
     font-size: 28px;
   }
 
+  .service-top,
+  .ready {
+    padding-block: 48px;
+  }
+
   .split,
-  .cards {
+  .cards,
+  .footer-grid {
     grid-template-columns: 1fr;
   }
 
