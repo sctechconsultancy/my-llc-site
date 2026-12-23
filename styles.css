@@ -163,7 +163,12 @@ h3 {
   color: white;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .hero p {
+  text-wrap: pretty;
   max-width: 30em;
   margin-bottom: 32px;
   font-size: 19px;
