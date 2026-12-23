@@ -343,6 +343,11 @@ h3 {
   max-width: 40em;
 }
 
+.policy p,
+.policy li {
+  text-wrap: pretty;
+}
+
 .policy h1 {
   font-size: clamp(32px, 4vw, 46px);
 }
@@ -350,6 +355,13 @@ h3 {
 .policy .updated {
   margin: 8px 0 28px;
   color: var(--soft);
+}
+
+.policy .summary {
+  margin-top: 28px;
+  padding: 24px 28px 14px;
+  background: var(--mist);
+  border-radius: 4px;
 }
 
 .policy h2 {
@@ -373,6 +385,11 @@ h3 {
 
 .policy p + p {
   margin-top: 14px;
+}
+
+.policy .summary h2 {
+  margin-top: 0;
+  font-size: 20px;
 }
 
 .policy p + ul {
