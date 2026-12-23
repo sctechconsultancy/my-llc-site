@@ -106,6 +106,7 @@ h3 {
 
 .brand-name {
   display: block;
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 700;
   line-height: 1.3;
@@ -510,6 +511,14 @@ h3 {
 }
 
 @media (max-width: 900px) {
+  .tagline {
+    display: none;
+  }
+
+  .top-nav {
+    gap: 20px;
+  }
+
   .hero-text {
     padding-block: 72px;
   }
@@ -524,7 +533,8 @@ h3 {
   }
 }
 
-@media (max-width: 700px) {
+/* Menu goes under the company name before they run out of room */
+@media (max-width: 760px) {
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
@@ -536,11 +546,7 @@ h3 {
   }
 
   .brand-name {
-    font-size: 17px;
-  }
-
-  .tagline {
-    display: none;
+    font-size: clamp(15px, 4.6vw, 17px);
   }
 
   .top-nav {
@@ -551,7 +557,9 @@ h3 {
     padding: 6px 0;
     font-size: clamp(15px, 4.2vw, 17px);
   }
+}
 
+@media (max-width: 700px) {
   .steps {
     grid-template-columns: 1fr;
     margin-top: 28px;
