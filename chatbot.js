@@ -205,6 +205,7 @@
     if (widgetId !== null) return;
     widgetId = window.turnstile.render(spamCheck, {
       sitekey: siteKey,
+      action: "rating",
       size: "flexible",
       appearance: "interaction-only", // stays hidden unless a visitor must click
       callback(newToken) {

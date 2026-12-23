@@ -33,7 +33,6 @@
     "url": "https://www.sctechconsultancy.com/",
     "logo": "https://www.sctechconsultancy.com/logo.png",
     "image": "https://www.sctechconsultancy.com/og-image.png",
-    "email": "hr@sctechconsultancy.com",
     "description": "Technology consulting: IT strategy, cloud architecture and migration, automation, cybersecurity and technical advisory.",
     "address": {
       "@type": "PostalAddress",
@@ -164,10 +163,10 @@
           </div>
 
           <!-- Spam trap: people never see this field, bots often fill it -->
-          <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none" />
+          <input type="text" name="website" hidden tabindex="-1" autocomplete="off" />
 
           <!-- Cloudflare Turnstile bot check. The site key is public; the secret key lives in Apps Script -->
-          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-theme="light" data-size="flexible"></div>
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-action="contact-form" data-theme="light" data-size="flexible"></div>
 
           <button type="submit" class="primary-btn">Submit</button>
           <p class="form-status" role="status"></p>
@@ -185,72 +184,9 @@
     <p>© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
 
-  <script>
-    // The full-width widget needs 300px, so use the small one on very narrow phones
-    if (window.innerWidth < 360) {
-      document.querySelector(".cf-turnstile").dataset.size = "compact";
-    }
-  </script>
+  <!-- site.js must stay before Turnstile, because it sets the widget size -->
+  <script src="site.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    const form = document.querySelector(".contact-form");
-    const status = form.querySelector(".form-status");
-    const button = form.querySelector("button");
-    const loadedAt = Date.now();
-
-    // A field holding only spaces counts as empty
-    const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
-    textFields.forEach((field) => {
-      field.addEventListener("input", () => {
-        const blank = field.value !== "" && field.value.trim() === "";
-        field.setCustomValidity(blank ? "Please fill in this field." : "");
-      });
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      textFields.forEach((field) => { field.value = field.value.trim(); });
-      if (!form.reportValidity()) return;
-
-      // Turnstile adds this hidden field once the visitor passes the check
-      const token = form.querySelector('[name="cf-turnstile-response"]');
-      if (!token || !token.value) {
-        status.textContent = "Please complete the security check, then press Submit. If you don't see it, email hr@sctechconsultancy.com.";
-        return;
-      }
-
-      // Stop waiting if the server does not answer
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 20000);
-      button.disabled = true;
-      status.textContent = "Sending...";
-      try {
-        const response = await fetch(form.action, {
-          method: "POST",
-          signal: controller.signal,
-          body: new URLSearchParams({
-            ...Object.fromEntries(new FormData(form)),
-            elapsed: String(Date.now() - loadedAt),
-          }),
-        });
-        const result = await response.json();
-        if (!result.ok) throw new Error("Not saved");
-        form.reset();
-        status.textContent = "Thank you. We received your message.";
-      } catch (error) {
-        status.textContent = error.name === "AbortError"
-          ? "Sorry, we could not confirm your message was sent. Please email hr@sctechconsultancy.com."
-          : "Sorry, your message was not sent. Please email hr@sctechconsultancy.com.";
-      }
-      clearTimeout(timer);
-      // A token works only once, so get a fresh one for any further attempt
-      if (window.turnstile) window.turnstile.reset(".cf-turnstile");
-      button.disabled = false;
-    });
-  </script>
 
   <!-- Rating chatbot -->
   <link rel="stylesheet" href="chatbot.css" />
