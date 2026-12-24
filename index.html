@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <!-- Browser protection: only these addresses may run scripts, open frames or receive data.
        To add an outside service, add its address here on every page. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>IT Consulting, Cloud &amp; Cybersecurity | SC TECH CONSULTANCY LLC</title>
   <meta name="description" content="IT consulting for businesses across the USA: IT strategy, cloud migration, automation and cybersecurity. Request a consultation with SC TECH CONSULTANCY LLC." />
@@ -45,7 +45,7 @@
   </script>
 
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 
 <body>
@@ -65,7 +65,7 @@
         <a href="#about">About</a>
         <a href="#services">Services</a>
         <a href="#approach">Approach</a>
-        <a href="#contact">Contact</a>
+        <a class="nav-btn" href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -275,6 +275,10 @@
         </form>
       </div>
     </section>
+    <a class="ask-btn" href="#contact">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12h-9l-5 4v-4H4z"/></svg>
+      Ask a Question
+    </a>
   </main>
 
   <footer class="site-footer">
@@ -299,6 +303,7 @@
           <li><a href="/#about">About Us</a></li>
           <li><a href="/#approach">Our Approach</a></li>
           <li><a href="/#contact">Contact Us</a></li>
+          <li><a href="/rate.html">Rate Us</a></li>
           <li><a href="/privacy.html">Privacy Policy</a></li>
         </ul>
       </nav>
@@ -311,12 +316,12 @@
     <p class="wrap copyright">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
 
+  <script src="year.js"></script>
   <!-- site.js must stay before Turnstile, because it sets the widget size -->
-  <script src="site.js?v=3"></script>
+  <script src="site.js?v=4"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
-  <!-- Rating chatbot -->
-  <link rel="stylesheet" href="chatbot.css?v=2" />
-  <script src="chatbot.js" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-api="https://rating-api.hr-c49.workers.dev" defer></script>
+  <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
 </body>
 </html>

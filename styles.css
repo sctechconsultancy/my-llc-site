@@ -124,6 +124,7 @@ h3 {
 
 .top-nav {
   display: flex;
+  align-items: center;
   gap: 28px;
 }
 
@@ -139,6 +140,18 @@ h3 {
   text-decoration: underline;
   text-underline-offset: 6px;
   text-decoration-thickness: 2px;
+}
+
+.top-nav .nav-btn {
+  padding: 8px 20px;
+  border-radius: 4px;
+  background: var(--yellow);
+}
+
+.top-nav .nav-btn:hover {
+  background: #ffd940;
+  color: var(--ink);
+  text-decoration: none;
 }
 
 /* Hero */
@@ -205,6 +218,43 @@ h3 {
 .primary-btn:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+/* Stays in the corner and leads to the contact form */
+.ask-btn {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 2px solid white;
+  border-radius: 999px;
+  background: var(--navy);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  text-decoration: none;
+}
+
+.ask-btn[hidden] {
+  display: none;
+}
+
+.ask-btn:hover {
+  background: var(--blue);
+}
+
+.ask-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 
 /* Sections */
@@ -695,6 +745,25 @@ h3 {
     padding: 6px 0;
     font-size: clamp(15px, 4.2vw, 17px);
   }
+
+  .top-nav .nav-btn {
+    padding: 4px 12px;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 350px) {
+  .top-nav {
+    gap: 8px;
+  }
+
+  .top-nav a {
+    font-size: 14px;
+  }
+
+  .top-nav .nav-btn {
+    padding: 4px 9px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -746,9 +815,9 @@ h3 {
     padding-block: 56px;
   }
 
-  /* Room for the chatbot button */
-  .copyright {
-    padding-right: 72px;
+  /* Room for the "Ask a Question" button */
+  .site-footer {
+    padding-bottom: 88px;
   }
 
   .content-section h2 {

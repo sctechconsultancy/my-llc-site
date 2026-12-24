@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <!-- Browser protection: only these addresses may run scripts, open frames or receive data.
        To add an outside service, add its address here on every page. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy | SC TECH CONSULTANCY LLC</title>
   <meta name="description" content="What SC TECH CONSULTANCY LLC collects on this website, why, how long we keep it, and how to ask us to delete it." />
   <meta name="theme-color" content="#003366" />
   <link rel="canonical" href="https://www.sctechconsultancy.com/privacy.html" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 
 <body>
@@ -31,14 +31,14 @@
         <a href="/#about">About</a>
         <a href="/#services">Services</a>
         <a href="/#approach">Approach</a>
-        <a href="/#contact">Contact</a>
+        <a class="nav-btn" href="/#contact">Contact</a>
       </nav>
     </div>
   </header>
 
   <main id="main" class="wrap policy">
     <h1>Privacy Policy</h1>
-    <p class="updated">Effective December 23, 2026</p>
+    <p class="updated">Effective December 24, 2026</p>
 
     <p>This policy explains what SC TECH CONSULTANCY LLC collects when you use www.sctechconsultancy.com, why we collect it, and the choices you have.</p>
 
@@ -48,6 +48,7 @@
         <li>We collect what you type in our contact form, so we can reply.</li>
         <li>Ratings don’t include your name or contact details.</li>
         <li>We delete contact form messages after 1 year, unless you become a client.</li>
+        <li>We count visits to the site without using cookies.</li>
         <li>We don’t sell your information.</li>
         <li>You can ask us to delete your details at any time.</li>
       </ul>
@@ -67,11 +68,13 @@
     </ul>
     <h3>When you visit the site</h3>
     <p>The companies listed under “Who can see it” receive technical details when you use the site, such as your IP address and browser type.</p>
+    <p>We use Cloudflare Web Analytics to count visits. It shows us which pages people open, how fast they load, which site visitors came from, their country, and their browser and device type. It doesn’t use cookies, and it doesn’t show us who you are.</p>
 
     <h2>How we use it</h2>
     <ul>
       <li>To reply to you and discuss our services</li>
       <li>To learn from your ratings and improve our service</li>
+      <li>To see which pages people use, and make the site better</li>
       <li>To protect the site from spam and abuse</li>
     </ul>
     <p>We don’t sell your information or use it for advertising.</p>
@@ -80,7 +83,7 @@
     <p>Only our HR team can see the messages you send us. These companies process information for us so the site can work:</p>
     <ul>
       <li><strong>Google</strong> stores contact form messages and provides our email. <a href="https://policies.google.com/privacy">Google’s privacy policy</a></li>
-      <li><strong>Cloudflare</strong> checks that visitors are human and stores ratings. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a></li>
+      <li><strong>Cloudflare</strong> checks that visitors are human, stores ratings and counts visits. <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a></li>
       <li><strong>GitHub</strong> hosts this website. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a></li>
     </ul>
     <p>We may also share information if the law requires it.</p>
@@ -124,6 +127,7 @@
           <li><a href="/#about">About Us</a></li>
           <li><a href="/#approach">Our Approach</a></li>
           <li><a href="/#contact">Contact Us</a></li>
+          <li><a href="/rate.html">Rate Us</a></li>
           <li><a href="/privacy.html">Privacy Policy</a></li>
         </ul>
       </nav>
@@ -133,7 +137,11 @@
         <p>We reply within 1&nbsp;to&nbsp;2&nbsp;business&nbsp;days.</p>
       </div>
     </div>
-    <p class="wrap copyright">© SC TECH CONSULTANCY LLC. All rights reserved.</p>
+    <p class="wrap copyright">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
+
+  <script src="/year.js"></script>
+  <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
 </body>
 </html>
