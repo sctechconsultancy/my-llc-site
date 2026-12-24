@@ -51,7 +51,8 @@ a {
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   color: var(--navy);
   line-height: 1.2;
   text-wrap: balance;
@@ -284,33 +285,50 @@ h3 {
   font-size: 19px;
 }
 
-/* Services: three cards, then two wider ones, so no gap is left */
+/* Services: one row per group, with its name on the left */
+.service-group {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px 48px;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.service-group h3 {
+  margin-bottom: 6px;
+  font-size: 25px;
+}
+
+.service-group > :first-child p {
+  max-width: 16em;
+  text-wrap: balance;
+}
+
 .cards {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap: 20px;
-  margin-top: 32px;
 }
 
 .card {
   display: flex;
   flex-direction: column;
-  grid-column: span 2;
-  padding: 28px;
+  padding: 24px;
   background: white;
   border: 1px solid var(--line);
   border-radius: 4px;
 }
 
-.card:nth-child(n + 4) {
-  grid-column: span 3;
+.card:only-child {
+  grid-column: 1 / -1;
 }
 
 .card svg {
   display: block;
   width: 40px;
   height: 40px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   fill: none;
   stroke: var(--navy);
   stroke-width: 2;
@@ -323,40 +341,41 @@ h3 {
   stroke-width: 3;
 }
 
-.card h3 {
-  margin-bottom: 10px;
+.card h4 {
+  margin-bottom: 8px;
   font-size: 20px;
   font-weight: 700;
 }
 
 .card p {
   text-wrap: pretty;
-  max-width: 34em;
-}
-
-.card .get {
-  margin-top: 18px;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.card ul {
-  padding-left: 20px;
-}
-
-.card li {
-  text-wrap: pretty;
-  margin-top: 4px;
-}
-
-.card li::marker {
-  color: #e0a800;
 }
 
 .card .more {
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 16px;
   font-weight: 600;
+}
+
+/* Why work with us */
+.reasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px 40px;
+}
+
+.reasons > div {
+  padding-top: 16px;
+  border-top: 4px solid var(--yellow);
+}
+
+.reasons h3 {
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+
+.reasons p {
+  text-wrap: pretty;
 }
 
 /* Service pages */
@@ -521,6 +540,12 @@ h3 {
 
 .form-row {
   margin-bottom: 20px;
+}
+
+.form-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
 }
 
 .form-row label {
@@ -707,13 +732,12 @@ h3 {
     padding-block: 72px;
   }
 
-  .card,
-  .card:nth-child(n + 4) {
-    grid-column: span 3;
+  .service-group {
+    grid-template-columns: 1fr;
   }
 
-  .card:last-child {
-    grid-column: 1 / -1;
+  .service-group > :first-child p {
+    max-width: none;
   }
 
   .footer-grid {
@@ -831,15 +855,10 @@ h3 {
 
   .split,
   .cards,
+  .reasons,
+  .form-pair,
   .footer-grid {
     grid-template-columns: 1fr;
-  }
-
-  .card,
-  .card:nth-child(n + 4),
-  .card:last-child {
-    grid-column: auto;
-    padding: 24px;
   }
 }
 
