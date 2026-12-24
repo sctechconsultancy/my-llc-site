@@ -1,11 +1,9 @@
-// Homepage script: footer year and contact form
+// Homepage script: contact form
 
 // The full-width widget needs 300px, so use the small one on very narrow phones
 if (window.innerWidth < 360) {
   document.querySelector(".cf-turnstile").dataset.size = "compact";
 }
-
-document.getElementById("year").textContent = new Date().getFullYear();
 
 const form = document.querySelector(".contact-form");
 const status = form.querySelector(".form-status");
@@ -80,3 +78,9 @@ form.addEventListener("submit", async (event) => {
   if (window.turnstile) window.turnstile.reset(".cf-turnstile");
   button.disabled = false;
 });
+
+// "Ask a Question" leads to the form, so hide it while the form is on screen
+const askButton = document.querySelector(".ask-btn");
+new IntersectionObserver(([entry]) => {
+  askButton.hidden = entry.isIntersecting;
+}).observe(form);

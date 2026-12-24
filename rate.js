@@ -1,11 +1,7 @@
-// Rating chatbot. Add to a page with:
-// <link rel="stylesheet" href="/chatbot.css">
-// <script src="/chatbot.js" data-sitekey="..." data-api="https://YOUR-WORKER.workers.dev" defer></script>
+// Rating page: asks two questions and sends the answers to the rating Worker
 (() => {
   // Change the wording here.
   const TEXT = {
-    title: "Quick feedback",
-    hello: "👋 Hi! Got 5 seconds to rate us?",
     question1: "How would you rate our company?",
     question2: "Would you recommend us to your friends or family?",
     saving: "Saving…",
@@ -14,7 +10,8 @@
     error: "Sorry, that didn't save. Please try again.",
   };
 
-  const { sitekey: siteKey, api: apiUrl } = document.currentScript.dataset;
+  const box = document.getElementById("rating");
+  const { sitekey: siteKey, api: apiUrl } = box.dataset;
   const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
   let rating = null;
@@ -23,7 +20,6 @@
   let widgetId = null;
   let waiting = false; // answers are ready, but the spam check isn't
   let waitTimer;
-  let started = false;
 
   // ---------- Build the page elements ----------
   function make(tag, className, text) {
@@ -33,44 +29,20 @@
     return element;
   }
 
-  const root = make("div", "rcb");
-  const launcher = make("button", "rcb-launcher");
-  launcher.type = "button";
-  launcher.setAttribute("aria-label", "Rate our company");
-  launcher.setAttribute("aria-expanded", "false");
-  launcher.innerHTML =
-    '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">' +
-    '<path fill="currentColor" d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H15l-7 6v-6H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z"/>' +
-    '<path fill="var(--rcb-color)" d="m16 7.5 2 4.2 4.6.6-3.4 3.2.9 4.5-4.1-2.2-4.1 2.2.9-4.5-3.4-3.2 4.6-.6z"/></svg>';
-
-  const panel = make("div", "rcb-panel");
-  panel.hidden = true;
-  panel.setAttribute("role", "dialog");
-  panel.setAttribute("aria-label", TEXT.title);
-
-  const header = make("div", "rcb-header");
-  const closeButton = make("button", "rcb-close", "×");
-  closeButton.type = "button";
-  closeButton.setAttribute("aria-label", "Close");
-  header.append(make("strong", "", TEXT.title), closeButton);
-
-  const chat = make("div", "rcb-chat");
+  const chat = make("div", "rate-chat");
   chat.setAttribute("aria-live", "polite");
-  const spamCheck = make("div", "rcb-check");
-  panel.append(header, chat, spamCheck);
-  root.append(panel, launcher);
-  document.body.append(root);
+  const spamCheck = make("div", "rate-check");
+  box.append(chat, spamCheck);
 
-  // ---------- Conversation ----------
-  function say(text, who = "bot") {
-    const bubble = make("p", `rcb-msg rcb-${who}`, text);
+  // ---------- Questions ----------
+  function say(text, who = "us") {
+    const bubble = make("p", `rate-msg rate-${who}`, text);
     chat.append(bubble);
-    chat.scrollTop = chat.scrollHeight;
     return bubble;
   }
 
   function choices(label, className, options) {
-    const group = make("div", `rcb-choices ${className}`);
+    const group = make("div", `rate-choices ${className}`);
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", label);
     for (const option of options) {
@@ -84,22 +56,20 @@
       group.append(button);
     }
     chat.append(group);
-    chat.scrollTop = chat.scrollHeight;
-    group.firstChild.focus({ preventScroll: true });
+    return group;
   }
 
   function askRating() {
-    say(TEXT.hello);
     say(TEXT.question1);
     choices(
       TEXT.question1,
-      "rcb-stars",
+      "rate-stars",
       [1, 2, 3, 4, 5].map((n) => ({
         text: `★ ${n}`,
         label: `${n} out of 5`,
         pick() {
           rating = n;
-          say("★".repeat(n) + "☆".repeat(5 - n) + ` ${n}/5`, "user");
+          say("★".repeat(n) + "☆".repeat(5 - n) + ` ${n}/5`, "you");
           askRecommend();
         },
       }))
@@ -112,11 +82,11 @@
       text,
       pick() {
         recommend = value;
-        say(text, "user");
+        say(text, "you");
         send();
       },
     });
-    choices(TEXT.question2, "rcb-yesno", [answer("👍 Yes", true), answer("👎 No", false)]);
+    choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).firstChild.focus();
   }
 
   let savingBubble;
@@ -160,7 +130,6 @@
     if (widgetId !== null) window.turnstile.remove(widgetId);
     widgetId = null;
     spamCheck.remove();
-    closeButton.focus({ preventScroll: true });
   }
 
   function fail() {
@@ -168,7 +137,7 @@
     clearTimeout(waitTimer);
     clearSaving();
     const bubble = say(TEXT.error);
-    choices("Try again", "rcb-yesno", [
+    choices("Try again", "", [
       {
         text: "Try again",
         pick() {
@@ -179,18 +148,12 @@
           send();
         },
       },
-    ]);
+    ]).firstChild.focus();
   }
 
-  // ---------- Turnstile, loaded only when the chat is opened ----------
+  // ---------- Cloudflare Turnstile spam check ----------
   function loadSpamCheck() {
     if (window.turnstile) return showSpamCheck();
-    // The contact form also loads Turnstile. Wait for that copy instead of adding another.
-    const existing = document.querySelector('script[src*="/turnstile/v0/api.js"]');
-    if (existing && document.readyState !== "complete") {
-      window.addEventListener("load", loadSpamCheck, { once: true });
-      return;
-    }
     const script = make("script");
     script.src = TURNSTILE;
     script.onload = showSpamCheck;
@@ -205,8 +168,9 @@
     if (widgetId !== null) return;
     widgetId = window.turnstile.render(spamCheck, {
       sitekey: siteKey,
-      action: "rating",
-      size: "flexible",
+      action: "rating", // the Worker only accepts this action
+      theme: "light",
+      size: spamCheck.clientWidth < 300 ? "compact" : "flexible", // flexible needs 300px
       appearance: "interaction-only", // stays hidden unless a visitor must click
       callback(newToken) {
         token = newToken;
@@ -223,25 +187,6 @@
     });
   }
 
-  // ---------- Open and close ----------
-  function open() {
-    panel.hidden = false;
-    launcher.setAttribute("aria-expanded", "true");
-    if (started) return closeButton.focus({ preventScroll: true });
-    started = true;
-    askRating();
-    loadSpamCheck();
-  }
-
-  function close() {
-    panel.hidden = true;
-    launcher.setAttribute("aria-expanded", "false");
-    launcher.focus({ preventScroll: true });
-  }
-
-  launcher.addEventListener("click", () => (panel.hidden ? open() : close()));
-  closeButton.addEventListener("click", close);
-  root.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !panel.hidden) close();
-  });
+  askRating();
+  loadSpamCheck();
 })();
