@@ -45,10 +45,12 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  // The chosen service goes at the top of the message, so the sheet needs no new column
+  // Company and service go at the top of the message, so the sheet needs no new columns
   const data = Object.fromEntries(new FormData(form));
+  const company = form.querySelector("#company").value.trim();
   const service = form.querySelector("#service").value;
-  if (service) data.reason = `Service: ${service}\n\n${data.reason}`;
+  const details = [company && `Company: ${company}`, service && `Service: ${service}`].filter(Boolean);
+  if (details.length) data.reason = `${details.join("\n")}\n\n${data.reason}`;
 
   // Stop waiting if the server does not answer
   const controller = new AbortController();
