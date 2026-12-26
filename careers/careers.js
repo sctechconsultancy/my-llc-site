@@ -115,7 +115,8 @@
       make("p", "", "Press the button to open an email to our HR team. Attach your resume before you send it."),
       makeLink("primary-btn", applyLink(subject, job), "Apply by Email"),
       make("p", "", "If the button doesn’t open your email, write to ", makeLink("", `mailto:${hrEmail}`, hrEmail),
-        " with this subject: ", make("strong", "", subject))));
+        " with this subject: ", make("strong", "", subject)),
+      make("p", "form-note", "Our ", makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application.")));
 
     list.hidden = true;
     details.hidden = false;
