@@ -1,0 +1,155 @@
+/* Careers page */
+.careers {
+  min-height: 50vh;
+  padding-block: 72px 96px;
+}
+
+.careers h1 {
+  margin-bottom: 14px;
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+/* Takes focus when the view changes, so screen readers announce it. It isn't a control */
+.careers h1:focus {
+  outline: none;
+}
+
+.careers-intro,
+.careers-status {
+  max-width: 34em;
+  font-size: 19px;
+  text-wrap: pretty;
+}
+
+/* List of open jobs */
+.jobs {
+  list-style: none;
+}
+
+.job {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 32px;
+  margin-top: 20px;
+  padding: 24px;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.job > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.job h2 {
+  margin-bottom: 6px;
+  font-size: 22px;
+}
+
+.job-pay {
+  font-weight: 600;
+}
+
+.job-link {
+  flex: none;
+  padding: 10px 22px;
+  border-radius: 4px;
+  background: var(--navy);
+  font-weight: 600;
+  color: white;
+  text-decoration: none;
+}
+
+.job-link:hover {
+  background: var(--blue);
+}
+
+/* Details of one job */
+#job-details {
+  max-width: 44em;
+  overflow-wrap: anywhere;
+}
+
+.job-back {
+  display: inline-block;
+  margin-bottom: 20px;
+  padding-block: 4px;
+  font-weight: 600;
+}
+
+.job-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 24px;
+  margin-top: 24px;
+  padding: 24px;
+  background: var(--mist);
+  border-radius: 4px;
+}
+
+.job-facts dt {
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.job-facts dd {
+  font-weight: 600;
+}
+
+#job-details h2 {
+  margin: 36px 0 10px;
+  font-size: 25px;
+}
+
+#job-details p,
+#job-details li {
+  text-wrap: pretty;
+}
+
+#job-details p + p {
+  margin-top: 14px;
+}
+
+#job-details ul {
+  padding-left: 22px;
+}
+
+#job-details li {
+  margin-bottom: 6px;
+}
+
+.job-apply {
+  margin-top: 40px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+#job-details .job-apply h2 {
+  margin-top: 0;
+}
+
+.job-apply .primary-btn {
+  margin-block: 18px;
+}
+
+@media (max-width: 700px) {
+  .careers {
+    padding-block: 48px 72px;
+  }
+
+  .job {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .job-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .job-apply {
+    padding: 24px 20px;
+  }
+}
