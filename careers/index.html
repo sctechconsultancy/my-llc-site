@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Browser protection: only these addresses may run scripts, open frames or receive data.
+       To add an outside service, add its address here on every page. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Careers | SC TECH CONSULTANCY LLC</title>
+  <meta name="description" content="See open jobs at SC TECH CONSULTANCY LLC, read the details and apply by email." />
+  <meta name="theme-color" content="#003366" />
+  <link rel="canonical" href="https://www.sctechconsultancy.com/careers/" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="SC TECH CONSULTANCY LLC" />
+  <meta property="og:title" content="Careers at SC TECH CONSULTANCY LLC" />
+  <meta property="og:description" content="See our open jobs, read the details and apply by email." />
+  <meta property="og:url" content="https://www.sctechconsultancy.com/careers/" />
+  <meta property="og:image" content="https://www.sctechconsultancy.com/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/careers/careers.css" />
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <img src="/logo.png" alt="" class="logo" width="173" height="257" />
+        <span>
+          <span class="brand-name">SC TECH CONSULTANCY LLC</span>
+          <span class="tagline">Transforming Business Through Intelligent Technology</span>
+        </span>
+      </a>
+
+      <nav class="top-nav" aria-label="Main">
+        <a href="/#about">About</a>
+        <a href="/#services">Services</a>
+        <a href="/#approach">Approach</a>
+        <a class="nav-btn" href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- careers.js fills this page from the job Sheet. data-api is the web app link of the
+       Google script in that Sheet. It sends only open jobs, so the link can be public -->
+  <main id="main" class="wrap careers" data-api="https://script.google.com/macros/s/AKfycbxZKhXF1AhAVeplsGSiG1mEXCOlCCgcxWQ2x1l7DojBYIPJxfGkwmYDFZMNnpJGyDRI/exec">
+    <section id="job-list">
+      <h1 tabindex="-1">Careers</h1>
+      <p class="careers-intro" hidden>Choose a job to read the details and apply by email.</p>
+      <p class="careers-status" role="status"></p>
+      <ul class="jobs"></ul>
+      <noscript>
+        <p>Our job list needs JavaScript. Please turn it on, or email <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a>.</p>
+      </noscript>
+    </section>
+
+    <article id="job-details" hidden></article>
+
+    <section class="careers-notes" aria-label="Notices for applicants">
+      <div>
+        <h2>Equal Opportunity</h2>
+        <p>SC TECH CONSULTANCY LLC is an equal opportunity employer. We consider every applicant on skills and experience, without regard to race, color, religion, sex, sexual orientation, gender identity, pregnancy, national origin, age, disability, genetic information, veteran status or any other status protected by law.</p>
+        <p>If a disability makes it hard to apply, email <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a> and we’ll help.</p>
+      </div>
+      <div>
+        <h2>Watch Out for Job Scams</h2>
+        <p>We only contact applicants from email addresses that end in @sctechconsultancy.com, and we never ask applicants for money.</p>
+        <p>If a message in our name looks suspicious, don’t reply to it. Email <a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a> to check.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-name">SC TECH CONSULTANCY LLC</p>
+        <p>Technology consulting for businesses across the USA.</p>
+      </div>
+      <nav aria-label="Services">
+        <h2>Services</h2>
+        <ul>
+          <li><a href="/services/it-strategy.html">IT Strategy &amp; Digital Transformation</a></li>
+          <li><a href="/services/cloud-migration.html">Cloud Architecture &amp; Migration</a></li>
+          <li><a href="/services/automation.html">Automation &amp; Workflow Optimization</a></li>
+          <li><a href="/services/cybersecurity.html">Cybersecurity &amp; Risk Management</a></li>
+          <li><a href="/services/technical-advisory.html">Technical Advisory &amp; Implementation</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Company">
+        <h2>Company</h2>
+        <ul>
+          <li><a href="/#about">About Us</a></li>
+          <li><a href="/#approach">Our Approach</a></li>
+          <li><a href="/articles/">Articles</a></li>
+          <li><a href="/#contact">Contact Us</a></li>
+          <li><a href="/rate.html">Rate Us</a></li>
+          <li><a href="/careers/">Careers</a></li>
+          <li><a href="/privacy.html">Privacy Policy</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>Get in Touch</h2>
+        <p><a href="mailto:hr@sctechconsultancy.com">hr@sctechconsultancy.com</a></p>
+        <p>We reply within 1&nbsp;to&nbsp;2&nbsp;business&nbsp;days.</p>
+      </div>
+    </div>
+    <p class="wrap copyright">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
+  </footer>
+
+  <script src="/year.js"></script>
+  <script src="/careers/careers.js"></script>
+  <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
+</body>
+</html>
