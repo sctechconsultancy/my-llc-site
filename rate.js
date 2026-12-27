@@ -1,9 +1,11 @@
-// Rating page: asks two questions and sends the answers to the rating Worker
+// Rating page: asks two questions, offers a comment box and sends the answers to the rating Worker
 (() => {
   // Change the wording here.
   const TEXT = {
     question1: "How would you rate our company?",
     question2: "Would you recommend us to your friends or family?",
+    question3: "Would you like to tell us more? This is optional, and please leave out private details.",
+    clientLink: "This link was made for your company, so we’ll know your rating came from there.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
     already: "You've already rated us today. Thank you! 💙",
@@ -14,8 +16,15 @@
   const { sitekey: siteKey, api: apiUrl } = box.dataset;
   const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+  const MAX_COMMENT = 500; // must match the limit in the Worker
+
+  // Links sent to clients end in ?c= and a code. The Worker ignores codes that aren't on the client list
+  const client = new URLSearchParams(location.search).get("c") || "";
+  if (client) document.getElementById("rate-who").textContent = TEXT.clientLink;
+
   let rating = null;
   let recommend = null;
+  let comment = "";
   let token = null;
   let widgetId = null;
   let waiting = false; // answers are ready, but the spam check isn't
@@ -83,10 +92,32 @@
       pick() {
         recommend = value;
         say(text, "you");
-        send();
+        askComment();
       },
     });
     choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).firstChild.focus();
+  }
+
+  function askComment() {
+    const question = say(TEXT.question3);
+    question.id = "rate-question3";
+    const input = make("textarea", "rate-comment");
+    input.maxLength = MAX_COMMENT;
+    input.rows = 3;
+    input.setAttribute("aria-labelledby", question.id);
+    chat.append(input);
+
+    const done = (text) => {
+      comment = text;
+      input.remove();
+      say(text || "No comment", "you");
+      send();
+    };
+    choices(TEXT.question3, "", [
+      { text: "Send", pick: () => done(input.value.trim()) },
+      { text: "Skip", pick: () => done("") },
+    ]);
+    input.focus();
   }
 
   let savingBubble;
@@ -108,7 +139,7 @@
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, recommend, token: usedToken }),
+        body: JSON.stringify({ rating, recommend, comment, client, token: usedToken }),
       });
       const result = await response.json();
       if (result.ok) finish(TEXT.thanks);
