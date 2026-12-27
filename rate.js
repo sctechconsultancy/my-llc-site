@@ -4,7 +4,7 @@
   const TEXT = {
     question1: "How would you rate our company?",
     question2: "Would you recommend us to your friends or family?",
-    question3: "Would you like to tell us more? This is optional, and please leave out private details.",
+    question3: "Would you like to tell us more? This is optional.",
     question4: "May we share your comment on our website? We’ll leave out your company’s name.",
     clientLink: "This link was made for your company, so we’ll know your rating came from there.",
     saving: "Saving…",
