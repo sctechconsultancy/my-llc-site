@@ -76,6 +76,24 @@
   }
 }
 
+.rate-comment {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid #6b7c8f;
+  border-radius: 4px;
+  background: white;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+
+/* A long comment wraps inside its bubble */
+.rate-msg {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .rate-check:not(:empty) {
   margin-top: 16px;
 }

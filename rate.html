@@ -13,7 +13,7 @@
   <meta name="theme-color" content="#003366" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/styles.css?v=9" />
-  <link rel="stylesheet" href="/rate.css" />
+  <link rel="stylesheet" href="/rate.css?v=2" />
 </head>
 
 <body>
@@ -40,7 +40,8 @@
 
   <main id="main" class="wrap rate">
     <h1>How Did We Do?</h1>
-    <p class="rate-intro">Thank you for working with us. Please answer two quick questions. We don’t ask for your name.</p>
+    <!-- rate.js changes the last sentence for people who use a client link, such as /rate.html?c=K7Q4MX -->
+    <p class="rate-intro">Thank you for working with us. Please answer two quick questions. <span id="rate-who">We don’t ask for your name.</span></p>
 
     <!-- rate.js adds the questions here. The site key is public -->
     <div id="rating" class="rate-box" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-api="https://rating-api.hr-c49.workers.dev">
@@ -49,7 +50,7 @@
       </noscript>
     </div>
 
-    <p class="form-note">Our <a href="/privacy.html">Privacy Policy</a> explains what we save when you rate us.</p>
+    <p class="form-note">We save your answers and your approximate location (city, state and country). See our <a href="/privacy.html#ratings">Privacy Policy</a>.</p>
   </main>
 
   <footer class="site-footer">
@@ -91,7 +92,7 @@
   </footer>
 
   <script src="/year.js"></script>
-  <script src="/rate.js"></script>
+  <script src="/rate.js?v=2"></script>
   <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
 </body>
