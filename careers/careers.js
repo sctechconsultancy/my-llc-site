@@ -43,10 +43,15 @@
 
   const jobUrl = (job) => `/careers/?job=${encodeURIComponent(job.id)}`;
 
-  // "2027-01-31" becomes "January 31, 2027"
+  // The Sheet is filled in by hand, so an empty cell or a plain number must not break the page
+  const FIELDS = ["id", "title", "description", "location", "type", "setting", "pay", "posted", "closes", "duties", "skills"];
+  const cleanJob = (job) => Object.fromEntries(FIELDS.map((name) => [name, String(job[name] ?? "").trim()]));
+
+  // "2027-01-31" becomes "January 31, 2027". Anything that isn't a date is left out
   function longDate(text) {
-    const [year, month, day] = text.split("-").map(Number);
-    return new Date(year, month - 1, day).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+    const [year, month, day] = text.slice(0, 10).split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
   }
 
   // "Remote (USA)" already says the job is remote, so don't say it twice
@@ -89,7 +94,7 @@
       ["Work Setting", job.setting],
       ["Pay Range", job.pay],
       ["Posted", longDate(job.posted)],
-      ["Apply By", job.closes && longDate(job.closes)],
+      ["Apply By", longDate(job.closes)],
       ["Job ID", job.id],
     ].forEach(([name, value]) => {
       if (value) facts.append(make("div", "", make("dt", "", name), make("dd", "", value)));
@@ -156,7 +161,7 @@
       const response = await fetch(api, { signal: controller.signal });
       const result = await response.json();
       if (!result.ok) throw new Error("The Sheet could not be read");
-      jobs = result.jobs;
+      jobs = result.jobs.map(cleanJob).filter((job) => job.id && job.title);
     } catch {
       status.replaceChildren(TEXT.error, makeLink("", `mailto:${hrEmail}`, hrEmail), ".");
       return;

@@ -13,6 +13,8 @@
     thanks: "Thank you! Your feedback helps us improve. 💙",
     already: "You've already rated us today. Thank you! 💙",
     error: "Sorry, that didn't save. Please try again.",
+    blocked: "Sorry, the security check didn’t load, so your rating wasn’t saved. An ad blocker or office network may be blocking it. Please try again, or email ",
+    limit: "That’s the most we can save. Please check that the end wasn’t cut off.",
   };
 
   // The short names on the left go in client links, such as &s=cloud, to choose the service in advance
@@ -44,6 +46,7 @@
   let share = null; // stays empty when there is no comment to share
   let token = null;
   let widgetId = null;
+  let blocked = false; // the spam check could not be loaded
   let waiting = false; // answers are ready, but the spam check isn't
   let waitTimer;
 
@@ -57,8 +60,37 @@
 
   const chat = make("div", "rate-chat");
   chat.setAttribute("aria-live", "polite");
+  const back = make("button", "rate-back", "Back");
+  back.type = "button";
   const spamCheck = make("div", "rate-check");
-  box.append(chat, spamCheck);
+  box.append(chat, back, spamCheck);
+
+  // ---------- Steps ----------
+  // Each step remembers where it starts in the chat, so Back can clear it and ask the question before it again.
+  // Every question returns the element that should take focus
+  const steps = [];
+
+  function ask(question) {
+    steps.push({ question, start: chat.childElementCount });
+    back.hidden = steps.length === 1;
+    return question();
+  }
+
+  back.addEventListener("click", () => {
+    steps.pop();
+    const { question, start } = steps.pop();
+    while (chat.childElementCount > start) chat.lastElementChild.remove();
+    ask(question).focus();
+  });
+
+  // Say so when a text box reaches its limit, because the browser cuts the rest without a word
+  function limitNote(input) {
+    const note = make("p", "limit-note");
+    input.addEventListener("input", () => {
+      note.textContent = input.value.length < input.maxLength ? "" : TEXT.limit;
+    });
+    return note;
+  }
 
   // ---------- Questions ----------
   function say(text, who = "us") {
@@ -88,7 +120,7 @@
 
   function askRating() {
     say(TEXT.question1);
-    choices(
+    return choices(
       TEXT.question1,
       "rate-stars",
       [1, 2, 3, 4, 5].map((n) => ({
@@ -97,7 +129,7 @@
         pick() {
           rating = n;
           say("★".repeat(n) + "☆".repeat(5 - n) + ` ${n}/5`, "you");
-          askRecommend();
+          ask(askRecommend).focus();
         },
       }))
     );
@@ -110,29 +142,32 @@
       pick() {
         recommend = value;
         say(text, "you");
-        askService();
+        ask(askService).focus();
       },
     });
-    choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).focus();
+    return choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]);
   }
 
   function askService() {
     const question = say(TEXT.question3);
     question.id = "rate-question3";
 
+    const names = Object.values(SERVICES);
     const select = make("select", "rate-field");
     select.setAttribute("aria-labelledby", question.id);
     select.add(new Option("Choose a service", ""));
-    for (const name of Object.values(SERVICES)) select.add(new Option(name, name));
+    for (const name of names) select.add(new Option(name, name));
     select.add(new Option("Something else", "other"));
-    select.value = defaultService;
+    const typed = service && !names.includes(service); // after Back, show what was typed before
+    select.value = typed ? "other" : service || defaultService;
 
     // Shown only for "Something else"
     const other = make("input", "rate-field");
     other.maxLength = MAX_SERVICE;
     other.placeholder = "Type the service";
     other.setAttribute("aria-label", "Type the service");
-    other.hidden = true;
+    other.value = typed ? service : "";
+    other.hidden = !typed;
     select.addEventListener("change", () => {
       other.hidden = select.value !== "other";
       if (!other.hidden) other.focus();
@@ -147,7 +182,7 @@
           select.remove();
           other.remove();
           say(service || "Skipped", "you");
-          askComment();
+          ask(askComment).focus();
         },
       },
     ]);
@@ -156,7 +191,7 @@
       event.preventDefault(); // or the Enter also lands in the comment box
       if (!event.repeat) next.firstChild.click();
     });
-    select.focus();
+    return select;
   }
 
   function askComment() {
@@ -166,20 +201,23 @@
     input.maxLength = MAX_COMMENT;
     input.rows = 3;
     input.setAttribute("aria-labelledby", question.id);
-    chat.append(input);
+    input.value = comment;
+    const note = limitNote(input);
+    chat.append(input, note);
 
     const done = (text) => {
       comment = text;
       input.remove();
+      note.remove();
       say(text || "No comment", "you");
-      if (text) askShare();
+      if (text) ask(askShare).focus();
       else send();
     };
     choices(TEXT.question4, "", [
       { text: "Send", pick: () => done(input.value.trim()) },
       { text: "Skip", pick: () => done("") },
     ]);
-    input.focus();
+    return input;
   }
 
   function askShare() {
@@ -192,19 +230,20 @@
         send();
       },
     });
-    choices(TEXT.question5, "", [answer("Yes", true), answer("No", false)]).focus();
+    return choices(TEXT.question5, "", [answer("Yes", true), answer("No", false)]);
   }
 
   let savingBubble;
   async function send() {
+    back.hidden = true;
+    if (!token && blocked) return fail(TEXT.blocked);
     savingBubble ||= say(TEXT.saving);
     savingBubble.textContent = token ? TEXT.saving : TEXT.checking;
     if (!token) {
       spamCheck.scrollIntoView({ block: "nearest" }); // so nobody misses the box
       // send() runs again as soon as the spam check finishes.
       waiting = true;
-      clearTimeout(waitTimer);
-      waitTimer = setTimeout(fail, 60000);
+      startWaitTimer();
       return;
     }
     waiting = false;
@@ -212,9 +251,13 @@
     const usedToken = token;
     token = null; // each token works only once
 
+    // Stop waiting if the Worker does not answer
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch(apiUrl, {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rating, recommend, service, comment, share, client, token: usedToken }),
       });
@@ -224,7 +267,17 @@
       else fail();
     } catch {
       fail();
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  // People get a minute to tick the box. If there is no box to tick, don't keep them waiting
+  function startWaitTimer() {
+    clearTimeout(waitTimer);
+    waitTimer = widgetId === null
+      ? setTimeout(() => fail(TEXT.blocked), 15000)
+      : setTimeout(() => fail(TEXT.error), 60000);
   }
 
   function clearSaving() {
@@ -240,19 +293,23 @@
     spamCheck.remove();
   }
 
-  function fail() {
+  function fail(message = TEXT.error) {
     waiting = false;
     clearTimeout(waitTimer);
     clearSaving();
-    const bubble = say(TEXT.error);
+    const bubble = say(message);
+    if (message === TEXT.blocked) {
+      const email = document.querySelector(".site-footer a[href^='mailto:']").cloneNode(true);
+      bubble.append(email, ".");
+    }
     choices("Try again", "", [
       {
         text: "Try again",
         pick() {
           bubble.remove();
-          token = null;
-          if (widgetId !== null) window.turnstile.reset(widgetId);
-          else loadSpamCheck();
+          // Keep a tick that arrived after the error message
+          if (widgetId === null) loadSpamCheck();
+          else if (!token) window.turnstile.reset(widgetId);
           send();
         },
       },
@@ -261,13 +318,15 @@
 
   // ---------- Cloudflare Turnstile spam check ----------
   function loadSpamCheck() {
+    blocked = false;
     if (window.turnstile) return showSpamCheck();
     const script = make("script");
     script.src = TURNSTILE;
     script.onload = showSpamCheck;
     script.onerror = () => {
       script.remove();
-      if (waiting) fail();
+      blocked = true;
+      if (waiting) fail(TEXT.blocked);
     };
     document.head.append(script);
   }
@@ -293,8 +352,9 @@
         return true;
       },
     });
+    if (waiting) startWaitTimer();
   }
 
-  askRating();
+  ask(askRating);
   loadSpamCheck();
 })();

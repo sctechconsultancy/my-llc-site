@@ -86,6 +86,10 @@ h4 {
   border-bottom: 1px solid var(--line);
 }
 
+.site-header.tall {
+  position: static;
+}
+
 .header-inner {
   display: flex;
   justify-content: space-between;
@@ -616,6 +620,17 @@ h4 {
   margin-top: 12px;
 }
 
+.form-status.error {
+  font-weight: 600;
+  color: #b3261e;
+}
+
+.limit-note:not(:empty) {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #b3261e;
+}
+
 /* Privacy policy and articles */
 .prose {
   padding-block: 72px 96px;
@@ -809,6 +824,11 @@ h4 {
 
 /* Menu goes under the company name before they run out of room */
 @media (max-width: 850px) {
+  /* The header is up to 100px tall here */
+  html {
+    scroll-padding-top: 112px;
+  }
+
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
@@ -821,10 +841,13 @@ h4 {
 
   .brand-name {
     font-size: clamp(15px, 4.6vw, 17px);
+    white-space: normal;
   }
 
+  /* Both wrap only when a visitor has made the text on their phone larger */
   .top-nav {
-    gap: 24px;
+    flex-wrap: wrap;
+    gap: 0 24px;
   }
 
   .top-nav a {
@@ -840,7 +863,7 @@ h4 {
 @media (max-width: 500px) {
   .top-nav {
     justify-content: space-between;
-    gap: 6px;
+    gap: 0 6px;
     width: 100%;
   }
 
@@ -865,6 +888,11 @@ h4 {
 }
 
 @media (max-width: 700px) {
+  /* Long words break only when the visitor's text size leaves no room for them */
+  body {
+    overflow-wrap: anywhere;
+  }
+
   .steps {
     grid-template-columns: 1fr;
     margin-top: 28px;
