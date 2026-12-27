@@ -33,6 +33,23 @@ textFields.forEach((field) => {
   });
 });
 
+// The rating Worker estimates the location (city, state, country) from the connection.
+// A message is never held back for this: after 3 seconds it goes without a location
+const locationApi = "https://rating-api.hr-c49.workers.dev/location";
+async function visitorLocation() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const response = await fetch(locationApi, { signal: controller.signal });
+    const result = await response.json();
+    return String(result.location || "Unknown").slice(0, 80);
+  } catch {
+    return "Unknown";
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   textFields.forEach((field) => { field.value = field.value.trim(); });
@@ -45,18 +62,24 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  // Company and service go at the top of the message, so the sheet needs no new columns
+  button.disabled = true;
+  status.textContent = "Sending...";
+
+  // Company, service and location go at the top of the message, so the Google script needs no change.
+  // A formula in the Sheet copies the "Location: " line to its own column, so keep that wording
   const data = Object.fromEntries(new FormData(form));
   const company = form.querySelector("#company").value.trim();
   const service = form.querySelector("#service").value;
-  const details = [company && `Company: ${company}`, service && `Service: ${service}`].filter(Boolean);
-  if (details.length) data.reason = `${details.join("\n")}\n\n${data.reason}`;
+  const details = [
+    company && `Company: ${company}`,
+    service && `Service: ${service}`,
+    `Location: ${await visitorLocation()}`,
+  ].filter(Boolean);
+  data.reason = `${details.join("\n")}\n\n${data.reason}`;
 
   // Stop waiting if the server does not answer
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
-  button.disabled = true;
-  status.textContent = "Sending...";
   try {
     const response = await fetch(form.action, {
       method: "POST",
