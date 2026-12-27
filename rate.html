@@ -7,13 +7,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com/beacon.min.js; frame-src https://challenges.cloudflare.com; connect-src 'self' https://rating-api.hr-c49.workers.dev https://script.google.com https://script.googleusercontent.com https://cloudflareinsights.com; form-action 'self' https://script.google.com; object-src 'none'; base-uri 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rate Us | SC TECH CONSULTANCY LLC</title>
-  <meta name="description" content="Tell us how we did. Two quick questions, and we don’t ask for your name." />
+  <meta name="description" content="Tell us how we did. A few quick questions, and we don’t ask for your name." />
   <!-- For clients, so search engines are asked not to list it -->
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#003366" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="stylesheet" href="/styles.css?v=9" />
-  <link rel="stylesheet" href="/rate.css?v=2" />
+  <link rel="stylesheet" href="/rate.css?v=3" />
 </head>
 
 <body>
@@ -40,8 +40,8 @@
 
   <main id="main" class="wrap rate">
     <h1>How Did We Do?</h1>
-    <!-- rate.js changes the last sentence for people who use a client link, such as /rate.html?c=K7Q4MX -->
-    <p class="rate-intro">Thank you for working with us. Please answer two quick questions. <span id="rate-who">We don’t ask for your name.</span></p>
+    <!-- rate.js changes the last sentence for people who use a client link, such as /rate.html?c=K7Q4MX&s=cloud -->
+    <p class="rate-intro">Thank you for working with us. Please answer a few quick questions. <span id="rate-who">We don’t ask for your name.</span></p>
 
     <!-- rate.js adds the questions here. The site key is public -->
     <div id="rating" class="rate-box" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-api="https://rating-api.hr-c49.workers.dev">
@@ -92,7 +92,7 @@
   </footer>
 
   <script src="/year.js"></script>
-  <script src="/rate.js?v=3"></script>
+  <script src="/rate.js?v=4"></script>
   <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
 </body>
