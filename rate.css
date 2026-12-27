@@ -76,15 +76,19 @@
   }
 }
 
-.rate-comment {
+.rate-field {
   width: 100%;
-  min-height: 96px;
+  min-height: 48px;
   padding: 10px 12px;
   border: 1px solid #6b7c8f;
   border-radius: 4px;
   background: white;
   font: inherit;
   color: inherit;
+}
+
+textarea.rate-field {
+  min-height: 96px;
   resize: vertical;
 }
 

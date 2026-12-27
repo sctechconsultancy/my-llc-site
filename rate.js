@@ -1,11 +1,12 @@
-// Rating page: asks two questions, offers a comment box and sends the answers to the rating Worker
+// Rating page: asks a few questions and sends the answers to the rating Worker
 (() => {
   // Change the wording here.
   const TEXT = {
     question1: "How would you rate our company?",
     question2: "Would you recommend us to your friends or family?",
-    question3: "Would you like to tell us more? This is optional.",
-    question4: "May we share your comment on our website? We’ll leave out your company’s name.",
+    question3: "Which service did we help you with? This is optional.",
+    question4: "Would you like to tell us more? This is optional.",
+    question5: "May we share your comment on our website? We’ll leave out your company’s name.",
     clientLink: "This link was made for your company, so we’ll know your rating came from there.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
@@ -13,18 +14,31 @@
     error: "Sorry, that didn't save. Please try again.",
   };
 
+  // The short names on the left go in client links, such as &s=cloud, to choose the service in advance
+  const SERVICES = {
+    strategy: "IT Strategy & Digital Transformation",
+    cloud: "Cloud Architecture & Migration",
+    automation: "Automation & Workflow Optimization",
+    security: "Cybersecurity & Risk Management",
+    advisory: "Technical Advisory & Implementation",
+  };
+
   const box = document.getElementById("rating");
   const { sitekey: siteKey, api: apiUrl } = box.dataset;
   const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-  const MAX_COMMENT = 500; // must match the limit in the Worker
+  const MAX_COMMENT = 500; // both limits must match the Worker
+  const MAX_SERVICE = 60;
 
   // Links sent to clients end in ?c= and a code. The Worker ignores codes that aren't on the client list
-  const client = new URLSearchParams(location.search).get("c") || "";
+  const link = new URLSearchParams(location.search);
+  const client = link.get("c") || "";
+  const defaultService = Object.hasOwn(SERVICES, link.get("s")) ? SERVICES[link.get("s")] : "";
   if (client) document.getElementById("rate-who").textContent = TEXT.clientLink;
 
   let rating = null;
   let recommend = null;
+  let service = "";
   let comment = "";
   let share = null; // stays empty when there is no comment to share
   let token = null;
@@ -94,16 +108,54 @@
       pick() {
         recommend = value;
         say(text, "you");
-        askComment();
+        askService();
       },
     });
     choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).firstChild.focus();
   }
 
-  function askComment() {
+  function askService() {
     const question = say(TEXT.question3);
     question.id = "rate-question3";
-    const input = make("textarea", "rate-comment");
+
+    const select = make("select", "rate-field");
+    select.setAttribute("aria-labelledby", question.id);
+    select.add(new Option("Choose a service", ""));
+    for (const name of Object.values(SERVICES)) select.add(new Option(name, name));
+    select.add(new Option("Something else", "other"));
+    select.value = defaultService;
+
+    // Shown only for "Something else"
+    const other = make("input", "rate-field");
+    other.maxLength = MAX_SERVICE;
+    other.placeholder = "Type the service";
+    other.setAttribute("aria-label", "Type the service");
+    other.hidden = true;
+    select.addEventListener("change", () => {
+      other.hidden = select.value !== "other";
+      if (!other.hidden) other.focus();
+    });
+
+    chat.append(select, other);
+    choices(TEXT.question3, "", [
+      {
+        text: "Next",
+        pick() {
+          service = select.value === "other" ? other.value.trim() : select.value;
+          select.remove();
+          other.remove();
+          say(service || "Skipped", "you");
+          askComment();
+        },
+      },
+    ]);
+    select.focus();
+  }
+
+  function askComment() {
+    const question = say(TEXT.question4);
+    question.id = "rate-question4";
+    const input = make("textarea", "rate-field");
     input.maxLength = MAX_COMMENT;
     input.rows = 3;
     input.setAttribute("aria-labelledby", question.id);
@@ -116,7 +168,7 @@
       if (text) askShare();
       else send();
     };
-    choices(TEXT.question3, "", [
+    choices(TEXT.question4, "", [
       { text: "Send", pick: () => done(input.value.trim()) },
       { text: "Skip", pick: () => done("") },
     ]);
@@ -124,7 +176,7 @@
   }
 
   function askShare() {
-    say(TEXT.question4);
+    say(TEXT.question5);
     const answer = (text, value) => ({
       text,
       pick() {
@@ -133,7 +185,7 @@
         send();
       },
     });
-    choices(TEXT.question4, "", [answer("Yes", true), answer("No", false)]).firstChild.focus();
+    choices(TEXT.question5, "", [answer("Yes", true), answer("No", false)]).firstChild.focus();
   }
 
   let savingBubble;
@@ -155,7 +207,7 @@
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, recommend, comment, share, client, token: usedToken }),
+        body: JSON.stringify({ rating, recommend, service, comment, share, client, token: usedToken }),
       });
       const result = await response.json();
       if (result.ok) finish(TEXT.thanks);
