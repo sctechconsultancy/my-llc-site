@@ -98,7 +98,8 @@ form.addEventListener("submit", async (event) => {
     extension && `Extension: ${extension}`,
     `Location: ${await visitorLocation()}`,
   ].filter(Boolean);
-  data.reason = `${details.join("\n")}\n\n${data.reason}`;
+  // The Google script accepts up to 2,000 characters in all, so the message box stops at 1,700
+  data.reason = `${details.join("\n")}\n\nHow can we help?\n${data.reason}`;
 
   // Stop waiting if the server does not answer
   const controller = new AbortController();
