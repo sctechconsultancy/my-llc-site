@@ -100,6 +100,7 @@ textarea.rate-field {
 
 .rate-check:not(:empty) {
   margin-top: 16px;
+  scroll-margin-block: 24px;
 }
 
 @media (max-width: 700px) {

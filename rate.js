@@ -8,6 +8,7 @@
     question4: "Would you like to tell us more? This is optional.",
     question5: "May we share your comment on our website? We’ll leave out your company’s name.",
     clientLink: "This link was made for your company, so we’ll know your rating came from there.",
+    checking: "Almost done. If the security box below asks you to, please tick it.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
     already: "You've already rated us today. Thank you! 💙",
@@ -197,11 +198,13 @@
   let savingBubble;
   async function send() {
     savingBubble ||= say(TEXT.saving);
+    savingBubble.textContent = token ? TEXT.saving : TEXT.checking;
     if (!token) {
+      spamCheck.scrollIntoView({ block: "nearest" }); // so nobody misses the box
       // send() runs again as soon as the spam check finishes.
       waiting = true;
       clearTimeout(waitTimer);
-      waitTimer = setTimeout(fail, 30000);
+      waitTimer = setTimeout(fail, 60000);
       return;
     }
     waiting = false;
@@ -276,7 +279,7 @@
       action: "rating", // the Worker only accepts this action
       theme: "light",
       size: spamCheck.clientWidth < 300 ? "compact" : "flexible", // flexible needs 300px
-      appearance: "interaction-only", // stays hidden unless a visitor must click
+      appearance: "always", // people can see the page is protected, as on the contact form
       callback(newToken) {
         token = newToken;
         if (waiting) send();
