@@ -52,6 +52,7 @@
 
 .rate-choices {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -96,6 +97,23 @@ textarea.rate-field {
 .rate-msg {
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+.rate-back {
+  margin-top: 12px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.rate-chat .limit-note:empty {
+  display: none;
 }
 
 .rate-check:not(:empty) {

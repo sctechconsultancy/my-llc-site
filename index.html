@@ -46,7 +46,7 @@
   </script>
 
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 </head>
 
 <body>
@@ -246,7 +246,7 @@
             <div class="form-row">
               <label for="phone">Contact Number <span class="optional">(optional)</span></label>
               <input id="phone" name="contact" type="tel" autocomplete="tel" maxlength="30"
-                pattern="(?=(?:\D*\d){7,15}\D*$)[0-9+\(\)\.\- ]+" title="Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots." />
+                pattern="(?:[+\(\)\.\- ]*[0-9]){7,15}[+\(\)\.\- ]*(?:[ ,]*(?:[xX#]|[eE][xX][tT]\.?) *[0-9]{1,6})?" title="Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots, and add an extension such as x12." />
             </div>
           </div>
 
@@ -266,6 +266,7 @@
           <div class="form-row">
             <label for="reason">How can we help? <span class="req" aria-hidden="true">*</span></label>
             <textarea id="reason" name="reason" rows="5" maxlength="1750" required></textarea>
+            <p class="limit-note" role="status"></p>
           </div>
 
           <!-- Spam trap: people never see this field, bots often fill it -->
@@ -329,9 +330,10 @@
     <p class="wrap copyright">© <span id="year">2026</span> SC TECH CONSULTANCY LLC. All rights reserved.</p>
   </footer>
 
-  <script src="year.js"></script>
+  <script src="year.js?v=2"></script>
   <!-- site.js must stay before Turnstile, because it sets the widget size -->
-  <script src="site.js?v=6"></script>
+  <script src="site.js?v=7"></script>
+  <script src="ask.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
