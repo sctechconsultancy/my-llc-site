@@ -285,6 +285,35 @@ h4 {
   font-size: 19px;
 }
 
+/* LinkedIn links. The icon takes the color of the text beside it */
+.linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 4px;
+}
+
+.linkedin::before {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: url("linkedin.svg") center / contain no-repeat;
+  content: "";
+}
+
+.follow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  margin-top: 18px;
+}
+
+.follow .linkedin {
+  font-weight: 600;
+}
+
 /* Services: one row per group, with its name on the left */
 .service-group {
   display: grid;
