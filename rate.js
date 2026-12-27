@@ -33,7 +33,7 @@
   // Links sent to clients end in ?c= and a code. The Worker ignores codes that aren't on the client list
   const link = new URLSearchParams(location.search);
   const client = link.get("c") || "";
-  const defaultService = Object.hasOwn(SERVICES, link.get("s")) ? SERVICES[link.get("s")] : "";
+  const defaultService = Object.keys(SERVICES).includes(link.get("s")) ? SERVICES[link.get("s")] : "";
   if (client) document.getElementById("rate-who").textContent = TEXT.clientLink;
 
   let rating = null;
@@ -70,6 +70,7 @@
     const group = make("div", `rate-choices ${className}`);
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", label);
+    group.tabIndex = -1; // lets the group take focus, so holding Enter can't press an answer by accident
     for (const option of options) {
       const button = make("button", "", option.text);
       button.type = "button";
@@ -111,7 +112,7 @@
         askService();
       },
     });
-    choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).firstChild.focus();
+    choices(TEXT.question2, "", [answer("👍 Yes", true), answer("👎 No", false)]).focus();
   }
 
   function askService() {
@@ -137,7 +138,7 @@
     });
 
     chat.append(select, other);
-    choices(TEXT.question3, "", [
+    const next = choices(TEXT.question3, "", [
       {
         text: "Next",
         pick() {
@@ -149,6 +150,11 @@
         },
       },
     ]);
+    other.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault(); // or the Enter also lands in the comment box
+      if (!event.repeat) next.firstChild.click();
+    });
     select.focus();
   }
 
@@ -185,7 +191,7 @@
         send();
       },
     });
-    choices(TEXT.question5, "", [answer("Yes", true), answer("No", false)]).firstChild.focus();
+    choices(TEXT.question5, "", [answer("Yes", true), answer("No", false)]).focus();
   }
 
   let savingBubble;
