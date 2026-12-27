@@ -779,7 +779,7 @@ h4 {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 940px) {
   .tagline {
     display: none;
   }
@@ -787,7 +787,9 @@ h4 {
   .top-nav {
     gap: 20px;
   }
+}
 
+@media (max-width: 900px) {
   .hero-text {
     padding-block: 72px;
   }
@@ -806,7 +808,7 @@ h4 {
 }
 
 /* Menu goes under the company name before they run out of room */
-@media (max-width: 760px) {
+@media (max-width: 850px) {
   .header-inner {
     flex-direction: column;
     align-items: flex-start;
@@ -822,12 +824,11 @@ h4 {
   }
 
   .top-nav {
-    gap: clamp(10px, 4.5vw, 24px);
+    gap: 24px;
   }
 
   .top-nav a {
     padding: 6px 0;
-    font-size: clamp(15px, 4.2vw, 17px);
   }
 
   .top-nav .nav-btn {
@@ -835,18 +836,31 @@ h4 {
   }
 }
 
-/* Very narrow phones */
-@media (max-width: 350px) {
+/* Phones: the five links share one full line */
+@media (max-width: 500px) {
   .top-nav {
-    gap: 8px;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
   }
 
   .top-nav a {
-    font-size: 14px;
+    font-size: clamp(14px, 3.85vw, 17px);
   }
 
   .top-nav .nav-btn {
-    padding: 4px 9px;
+    padding: 4px 8px;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 359px) {
+  .header-inner {
+    width: calc(100% - 24px);
+  }
+
+  .top-nav a {
+    font-size: 13px;
   }
 }
 
