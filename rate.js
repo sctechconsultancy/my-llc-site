@@ -4,7 +4,8 @@
   const TEXT = {
     question1: "How would you rate our company?",
     question2: "Would you recommend us to your friends or family?",
-    question3: "Would you like to tell us more? This is optional, and please leave out private details.",
+    question3: "Would you like to tell us more? This is optional.",
+    question4: "May we share your comment on our website? We’ll leave out your company’s name.",
     clientLink: "This link was made for your company, so we’ll know your rating came from there.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
@@ -25,6 +26,7 @@
   let rating = null;
   let recommend = null;
   let comment = "";
+  let share = null; // stays empty when there is no comment to share
   let token = null;
   let widgetId = null;
   let waiting = false; // answers are ready, but the spam check isn't
@@ -111,13 +113,27 @@
       comment = text;
       input.remove();
       say(text || "No comment", "you");
-      send();
+      if (text) askShare();
+      else send();
     };
     choices(TEXT.question3, "", [
       { text: "Send", pick: () => done(input.value.trim()) },
       { text: "Skip", pick: () => done("") },
     ]);
     input.focus();
+  }
+
+  function askShare() {
+    say(TEXT.question4);
+    const answer = (text, value) => ({
+      text,
+      pick() {
+        share = value;
+        say(text, "you");
+        send();
+      },
+    });
+    choices(TEXT.question4, "", [answer("Yes", true), answer("No", false)]).firstChild.focus();
   }
 
   let savingBubble;
@@ -139,7 +155,7 @@
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, recommend, comment, client, token: usedToken }),
+        body: JSON.stringify({ rating, recommend, comment, share, client, token: usedToken }),
       });
       const result = await response.json();
       if (result.ok) finish(TEXT.thanks);
