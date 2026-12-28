@@ -1,5 +1,5 @@
-// "On the Calendar" on the homepage. In the week before a US holiday, and on the day, it shows a
-// greeting. On other days it shows today's date. Nothing needs changing from year to year
+// "On the Calendar" on the homepage. It shows a greeting from three days before a US holiday until
+// the end of the day (a week before for Christmas). On other days it shows today's date
 
 (() => {
   const box = document.querySelector(".greeting");
@@ -54,7 +54,7 @@
       text: "This Veterans Day, we thank everyone who has served in the US military, and their families." },
     { picture: "thanksgiving", date: nth(4, 4, 11), title: "Happy Thanksgiving!",
       text: "We’re grateful for our clients, partners and visitors. Enjoy the day with the people you love." },
-    { picture: "christmas", date: on(12, 25), daysBefore: 14, title: "Merry Christmas!",
+    { picture: "christmas", date: on(12, 25), daysBefore: 7, title: "Merry Christmas!",
       text: "We wish you a joyful Christmas and a happy holiday season." },
   ];
 
@@ -72,7 +72,7 @@
     // The next holiday that is close enough. Next year is included for New Year's Day
     const next = holidays
       .flatMap((holiday) => [0, 1].map((later) => ({ ...holiday, day: holiday.date(today.getFullYear() + later) })))
-      .filter(({ day, daysBefore = 7 }) => day >= today && Math.round((day - today) / 86400000) <= daysBefore)
+      .filter(({ day, daysBefore = 3 }) => day >= today && Math.round((day - today) / 86400000) <= daysBefore)
       .sort((a, b) => a.day - b.day)[0];
 
     box.innerHTML = next
