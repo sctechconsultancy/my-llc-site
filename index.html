@@ -46,7 +46,7 @@
   </script>
 
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 
 <body>
@@ -97,6 +97,16 @@
           <p class="follow"><a class="linkedin" href="https://www.linkedin.com/company/sc-tech-consultancy-llc/" target="_blank" rel="noopener" aria-label="Follow us on LinkedIn (opens in a new tab)">Follow us on LinkedIn</a></p>
         </div>
       </div>
+    </section>
+
+    <!-- Holiday greeting, or today's date. The script stays right after the box, so the section is
+         filled before the ones below it appear and they don't move -->
+    <section class="content-section calendar-section" hidden>
+      <div class="wrap">
+        <h2>On the Calendar</h2>
+        <div class="greeting"></div>
+      </div>
+      <script src="holidays.js"></script>
     </section>
 
     <section id="services" class="content-section alt">
