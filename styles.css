@@ -322,18 +322,18 @@ h4 {
 }
 
 /* Holiday greeting, or today's date. It lines up with the two columns above it */
+.calendar-section {
+  border-top: 1px solid var(--line);
+}
+
 .greeting {
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 48px;
-  margin-top: 48px;
+  margin-top: 32px;
   overflow: hidden;
   background: var(--mist);
   border-radius: 4px;
-}
-
-.greeting[hidden] {
-  display: none;
 }
 
 .greeting img {
@@ -1054,7 +1054,7 @@ h4 {
   .greeting {
     grid-template-columns: 1fr;
     gap: 0;
-    margin-top: 36px;
+    margin-top: 24px;
   }
 
   .greeting-text {

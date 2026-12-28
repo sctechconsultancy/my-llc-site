@@ -1,4 +1,4 @@
-// Box under About Us on the homepage. In the week before a US holiday, and on the day, it shows a
+// "On the Calendar" on the homepage. In the week before a US holiday, and on the day, it shows a
 // greeting. On other days it shows today's date. Nothing needs changing from year to year
 
 (() => {
@@ -92,7 +92,7 @@
            <h3>Today’s Date</h3>
            <p>${write(today, full)}</p>
          </div>`;
-    box.hidden = false;
+    box.closest("section").hidden = false;
   }
 
   show();
