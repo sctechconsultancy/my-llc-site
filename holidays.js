@@ -58,7 +58,8 @@
       text: "We wish you a joyful Christmas and a happy holiday season." },
   ];
 
-  const write = (date, parts) => date.toLocaleDateString("en-US", parts);
+  // The special space keeps the month and day on one line
+  const write = (date, parts) => date.toLocaleDateString("en-US", parts).replace(/ (?=\d+,)/, "\u00a0");
   const full = { weekday: "long", month: "long", day: "numeric", year: "numeric" };
 
   let shown;
@@ -92,6 +93,7 @@
            <h3>Today’s Date</h3>
            <p>${write(today, full)}</p>
          </div>`;
+    box.classList.toggle("today", !next);
     box.closest("section").hidden = false;
   }
 
