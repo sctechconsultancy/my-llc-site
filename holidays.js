@@ -1,5 +1,6 @@
 // "On the Calendar" on the homepage. It shows a greeting from three days before a US holiday until
-// the end of the day (a week before for Christmas). On other days it shows today's date
+// the end of the day (a week before for Christmas). On other days it shows today's date.
+// Every visitor sees the date in US Central time, wherever they are
 
 (() => {
   const box = document.querySelector(".greeting");
@@ -20,13 +21,6 @@
     return new Date(year, 2, 22 + n + w - 7 * m);
   };
 
-  // Diwali follows the moon, so its dates are listed. After 2040, add more here
-  const diwaliDates = {
-    2027: [10, 29], 2028: [10, 17], 2029: [11, 5], 2030: [10, 26], 2031: [11, 14], 2032: [11, 2], 2033: [10, 22],
-    2034: [11, 10], 2035: [10, 30], 2036: [10, 18], 2037: [11, 7], 2038: [10, 27], 2039: [11, 15], 2040: [11, 4],
-  };
-  const diwali = (year) => diwaliDates[year] && on(...diwaliDates[year])(year);
-
   // Each picture is in images/holidays, for example images/holidays/christmas.svg
   const holidays = [
     { picture: "new-year", date: on(1, 1), title: "Happy New Year!",
@@ -45,9 +39,6 @@
       text: "We wish you and your family a safe and happy Independence Day." },
     { picture: "labor-day", date: nth(1, 1, 9), title: "Happy Labor Day!",
       text: "Thank you to everyone whose hard work keeps our communities and businesses running." },
-    // Evenings in the USA can put Diwali a day before the date in India, so only the month is shown
-    { picture: "diwali", date: diwali, title: "Happy Diwali!", monthOnly: true,
-      text: "May the Festival of Lights bring you joy, good health and success." },
     { picture: "halloween", date: on(10, 31), title: "Happy Halloween!",
       text: "We wish you a fun and safe night, with more treats than tricks." },
     { picture: "veterans-day", date: on(11, 11), title: "Thank You, Veterans",
@@ -62,10 +53,14 @@
   const write = (date, parts) => date.toLocaleDateString("en-US", parts).replace(/ (?=\d+,)/, "\u00a0");
   const full = { weekday: "long", month: "long", day: "numeric", year: "numeric" };
 
+  // Gives the date in US Central time as month/day/year, for example 12/28/2026
+  const centralDate = new Intl.DateTimeFormat("en-US",
+    { timeZone: "America/Chicago", year: "numeric", month: "numeric", day: "numeric" });
+
   let shown;
   function show() {
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const [month, day, year] = centralDate.format(new Date()).split("/").map(Number);
+    const today = new Date(year, month - 1, day);
     if (shown === today.getTime()) return;
     shown = today.getTime();
 
@@ -80,7 +75,7 @@
          <div class="greeting-text">
            <h3>${next.title}</h3>
            <p>${next.text}</p>
-           <p class="greeting-date">${write(next.day, next.monthOnly ? { month: "long", year: "numeric" } : full)}</p>
+           <p class="greeting-date">${write(next.day, full)}</p>
          </div>`
       : `<div class="calendar" aria-hidden="true">
            <div>
