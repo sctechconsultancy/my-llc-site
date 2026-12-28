@@ -459,6 +459,21 @@ h4 {
   color: #dbe7f3;
 }
 
+/* A photo beside the text. On phones it goes below */
+.with-photo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px 48px;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
 .ready {
   padding-block: 64px;
   border-bottom: 1px solid #4d7199;
@@ -956,6 +971,7 @@ h4 {
   }
 
   .split,
+  .with-photo,
   .cards,
   .reasons,
   .form-pair,
