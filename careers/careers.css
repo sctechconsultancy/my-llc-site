@@ -192,6 +192,11 @@
   border-top: 1px solid var(--line);
 }
 
+.careers-notes > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .careers-notes h2 {
   margin-bottom: 8px;
   font-size: 20px;
