@@ -738,6 +738,13 @@ h4 {
   background: var(--mist);
 }
 
+/* Up to three articles side by side. 16em gives large text more room */
+@media (min-width: 701px) {
+  .articles .cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16em, (100% - 40px) / 3)), 1fr));
+  }
+}
+
 /* Page not found */
 .not-found {
   padding-block: 104px 120px;
@@ -772,6 +779,10 @@ h4 {
 @container (max-width: 44em) {
   .footer-grid {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .footer-grid a {
+    overflow-wrap: anywhere;
   }
 }
 
