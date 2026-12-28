@@ -21,6 +21,45 @@
   text-wrap: pretty;
 }
 
+/* The photo sits beside the heading, with the jobs below both. On phones it goes after the jobs.
+   careers.js needs the h1 directly inside #job-list, and hides #job-list while a job is open */
+@media (min-width: 701px) {
+  #job-list:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    grid-template-rows: 1fr repeat(3, auto) 1fr;
+    column-gap: 48px;
+  }
+
+  #job-list > * {
+    grid-column: 1 / -1;
+  }
+
+  #job-list > h1,
+  #job-list > .careers-intro,
+  #job-list > .careers-status {
+    grid-column: 1;
+  }
+
+  #job-list > h1 {
+    grid-row: 2;
+  }
+
+  #job-list > .careers-intro {
+    grid-row: 3;
+  }
+
+  #job-list > .careers-status {
+    grid-row: 4;
+  }
+
+  #job-list > .photo {
+    grid-area: 1 / 2 / 6 / 3;
+    align-self: center;
+    margin-bottom: 8px;
+  }
+}
+
 /* List of open jobs */
 .jobs {
   list-style: none;
@@ -153,6 +192,11 @@
   border-top: 1px solid var(--line);
 }
 
+.careers-notes > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .careers-notes h2 {
   margin-bottom: 8px;
   font-size: 20px;
@@ -175,6 +219,10 @@
 
   .careers {
     padding-block: 48px 72px;
+  }
+
+  .careers .photo {
+    margin-top: 28px;
   }
 
   .job {

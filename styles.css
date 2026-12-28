@@ -90,8 +90,10 @@ h4 {
   position: static;
 }
 
+/* The menu goes under the company name when a visitor's large text leaves no room beside it */
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px 24px;
@@ -129,8 +131,9 @@ h4 {
 
 .top-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
+  gap: 0 28px;
 }
 
 .top-nav a {
@@ -338,9 +341,10 @@ h4 {
   text-wrap: balance;
 }
 
+/* Two cards side by side, or one when a visitor's large text needs the room (12em grows with the text) */
 .cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(12em, 50% - 10px)), 1fr));
   gap: 20px;
 }
 
@@ -459,6 +463,21 @@ h4 {
   color: #dbe7f3;
 }
 
+/* A photo beside the text. On phones it goes below */
+.with-photo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px 48px;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
 .ready {
   padding-block: 64px;
   border-bottom: 1px solid #4d7199;
@@ -515,6 +534,7 @@ h4 {
 
 .steps li {
   position: relative;
+  min-width: 0;
   padding: 60px 28px 0 0;
   counter-increment: step;
 }
@@ -546,6 +566,7 @@ h4 {
 }
 
 .steps h3 {
+  overflow-wrap: anywhere;
   margin-bottom: 8px;
   font-size: 20px;
 }
@@ -734,6 +755,7 @@ h4 {
 
 /* Footer */
 .site-footer {
+  container-type: inline-size;
   padding-block: 52px 28px;
   font-size: 16px;
   background: var(--navy);
@@ -744,6 +766,13 @@ h4 {
   display: grid;
   grid-template-columns: 1.3fr 1.5fr 0.9fr 1.3fr;
   gap: 32px 40px;
+}
+
+/* Two columns when a visitor's large text leaves no room for four (em grows with the text) */
+@container (max-width: 44em) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .site-footer h2 {
@@ -956,6 +985,7 @@ h4 {
   }
 
   .split,
+  .with-photo,
   .cards,
   .reasons,
   .form-pair,
