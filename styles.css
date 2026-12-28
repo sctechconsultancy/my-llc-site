@@ -321,9 +321,9 @@ h4 {
   font-weight: 600;
 }
 
-/* Holiday greeting, or today's date. It lines up with the two columns above it */
+/* Holiday greeting, or today's date. Its columns line up with the ones in Contact Us below */
 .calendar-section {
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .greeting {
