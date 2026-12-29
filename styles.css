@@ -416,6 +416,27 @@ h4 {
   color: var(--navy);
 }
 
+/* The date, with the time in US Central beside it */
+.today .greeting-text {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  padding-right: 48px;
+}
+
+.clock {
+  padding-left: 40px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.clock-time {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
 /* Services: one row per group, with its name on the left */
 .service-group {
   display: grid;
@@ -960,6 +981,28 @@ h4 {
 
 /* Menu goes under the company name before they run out of room */
 @media (max-width: 850px) {
+  /* On tablets the date and time sit closer together, so the date keeps to two lines */
+  .greeting.today {
+    gap: 32px;
+  }
+
+  .today .greeting-text {
+    gap: 24px;
+    padding-right: 24px;
+  }
+
+  .today h3 {
+    font-size: 24px;
+  }
+
+  .clock {
+    padding-left: 24px;
+  }
+
+  .clock-time {
+    font-size: 30px;
+  }
+
   /* The header is up to 100px tall here */
   html {
     scroll-padding-top: 112px;
@@ -1085,6 +1128,7 @@ h4 {
   .greeting.today {
     display: flex;
     flex-wrap: wrap;
+    gap: 0;
   }
 
   .today .calendar {
@@ -1096,6 +1140,29 @@ h4 {
   .today .greeting-text {
     flex: 999 1 9em;
     padding: 16px 20px;
+  }
+
+  .today .greeting-text {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  /* On phones the time is one line under the date. CST already says what it is */
+  .clock {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .clock h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .clock-time {
+    font-size: 24px;
   }
 
   .today h3 {
