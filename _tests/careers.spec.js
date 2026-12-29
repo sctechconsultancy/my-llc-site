@@ -85,6 +85,14 @@ test("an old job link says the job is closed", async ({ page }) => {
   await expect(page.locator(".job")).toHaveCount(jobs.length);
 });
 
+test("tells applicants about the AI tool, here and in the privacy policy", async ({ page }) => {
+  await page.goto("/careers/");
+  await expect(page.locator(".careers-notes")).toContainText("We may also use an AI tool to help compare resumes with the job.");
+  await expect(page.locator(".careers-notes")).toContainText("A person reviews the results and makes every hiring decision.");
+  await page.goto("/privacy.html");
+  await expect(page.locator("#main")).toContainText("Neither the points nor the AI tool turns anyone down.");
+});
+
 // ---------- Jobs with scored questions ----------
 const scoredJob = jobs.find((item) => item.scored);
 const saved = { ok: true, number: "SC-104-007" };
