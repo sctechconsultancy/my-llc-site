@@ -11,8 +11,8 @@
     checking: "Almost done. If the security box below asks you to, please tick it.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
-    already: "You've already rated us today. Thank you! 💙",
-    error: "Sorry, that didn't save. Please try again.",
+    already: "You’ve already rated us today. Thank you! 💙",
+    error: "Sorry, that didn’t save. Please try again.",
     blocked: "Sorry, the security check didn’t load, so your rating wasn’t saved. An ad blocker or office network may be blocking it. Please try again, or email ",
     limit: "That’s the most we can save. Please check that the end wasn’t cut off.",
   };
@@ -41,7 +41,7 @@
 
   let rating = null;
   let recommend = null;
-  let service = "";
+  let service = defaultService;
   let comment = "";
   let share = null; // stays empty when there is no comment to share
   let token = null;
@@ -159,7 +159,7 @@
     for (const name of names) select.add(new Option(name, name));
     select.add(new Option("Something else", "other"));
     const typed = service && !names.includes(service); // after Back, show what was typed before
-    select.value = typed ? "other" : service || defaultService;
+    select.value = typed ? "other" : service;
 
     // Shown only for "Something else"
     const other = make("input", "rate-field");
@@ -168,17 +168,21 @@
     other.setAttribute("aria-label", "Type the service");
     other.value = typed ? service : "";
     other.hidden = !typed;
+    // Kept as people choose or type, so Back doesn't lose it
+    const keep = () => { service = select.value === "other" ? other.value.trim() : select.value; };
     select.addEventListener("change", () => {
       other.hidden = select.value !== "other";
       if (!other.hidden) other.focus();
+      keep();
     });
+    other.addEventListener("input", keep);
 
     chat.append(select, other);
     const next = choices(TEXT.question3, "", [
       {
         text: "Next",
         pick() {
-          service = select.value === "other" ? other.value.trim() : select.value;
+          keep();
           select.remove();
           other.remove();
           say(service || "Skipped", "you");
@@ -202,6 +206,7 @@
     input.rows = 3;
     input.setAttribute("aria-labelledby", question.id);
     input.value = comment;
+    input.addEventListener("input", () => { comment = input.value; }); // kept as people type, so Back doesn't lose it
     const note = limitNote(input);
     chat.append(input, note);
 

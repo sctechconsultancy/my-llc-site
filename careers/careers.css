@@ -4,6 +4,32 @@
   padding-block: 72px 96px;
 }
 
+/* While the jobs load, the parts below them stay hidden, so they don't jump down the page.
+   careers.js takes "loading" off. If it can't run, they appear after 20 seconds */
+@media (scripting: enabled) {
+  .careers.loading {
+    min-height: 100vh;
+  }
+
+  .careers.loading > .follow,
+  .careers.loading > .careers-notes {
+    animation: careers-wait 20s;
+  }
+}
+
+@media (scripting: enabled) and (max-width: 700px) {
+  .careers.loading .photo {
+    animation: careers-wait 20s;
+  }
+}
+
+@keyframes careers-wait {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
 .careers h1 {
   margin-bottom: 14px;
   font-size: clamp(32px, 4vw, 46px);
