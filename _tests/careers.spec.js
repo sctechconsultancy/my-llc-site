@@ -1,5 +1,5 @@
 // Careers page: the job list, one job, and the questions before the email button
-const { test, expect, jobs } = require("./setup");
+const { test, expect, jobs, passBasicQuestions, fillAnswers } = require("./setup");
 
 const job = `/careers/?job=${jobs[0].id}`;
 const emailButton = ".apply-result a[href*='subject']";
@@ -83,4 +83,123 @@ test("an old job link says the job is closed", async ({ page }) => {
   await page.goto("/careers/?job=OLD-1");
   await expect(page.locator(".careers-status")).toHaveText(/no longer open/);
   await expect(page.locator(".job")).toHaveCount(jobs.length);
+});
+
+// ---------- Jobs with scored questions ----------
+const scoredJob = jobs.find((item) => item.scored);
+const saved = { ok: true, number: "SC-104-007" };
+const next = (page) => page.locator(".job-answers button");
+const emailLink = async (page) => new URL(await page.locator(emailButton).getAttribute("href"));
+
+test("a job with scored questions saves the answers, then gives a number for the email", async ({ page, outside }) => {
+  outside.message = saved;
+  await passBasicQuestions(page, scoredJob);
+  await expect(page.locator(".apply-result h2")).toBeFocused();
+  await expect(page.locator(emailButton)).toHaveCount(0);
+  await expect(page.locator(".job-answers label")).toHaveText(["Name", "Email", ...scoredJob.scored.map(({ question }) => question)]);
+  await fillAnswers(page);
+  await next(page).dblclick();
+
+  await expect(page.locator(".apply-result")).toContainText("Your application number is SC-104-007.");
+  expect(outside.messages).toHaveLength(1);
+  const { answers, token, ...rest } = outside.messages[0];
+  expect(rest).toEqual({ job: "SC-104", name: "Test Person", email: "test@example.com", website: "" });
+  expect(token).toMatch(/^pass-/);
+  expect(JSON.parse(answers)).toEqual([
+    { question: "How many years have you tested apps?", answer: "5 years or more" },
+    { question: "What is your highest testing certification?", answer: "Expert & Lead" },
+    { question: "When can you start?", answer: "Later" },
+  ]);
+  const link = await emailLink(page);
+  expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104-007)");
+  expect(link.searchParams.get("body")).toContain("Application number: SC-104-007\r\nName: Test Person");
+  expect(link.searchParams.get("body")).not.toContain("5 years or more");
+});
+
+test("scored questions stay hidden after a No, and what was typed is kept", async ({ page, outside }) => {
+  outside.message = saved;
+  await passBasicQuestions(page, scoredJob);
+  await fillAnswers(page);
+  await answer(page, ["Yes", "No"]);
+  await expect(page.locator(".apply-result")).toContainText("isn’t a match");
+  await expect(page.locator(".job-answers")).toHaveCount(0);
+  await answer(page, ["Yes", "Yes"]);
+  await expect(page.locator("#apply-name")).toHaveValue("Test Person");
+  await expect(page.locator("#apply-1")).toHaveValue("Expert & Lead");
+  await expect(page.locator(".job-check > *")).toHaveCount(1); // the security check has loaded again
+  await page.waitForTimeout(100);
+  await next(page).click();
+  await expect(page.locator(".apply-result")).toContainText("SC-104-007");
+
+  // Going back and forth doesn't send the answers twice
+  await answer(page, ["Yes", "Yes"]);
+  await expect(page.locator(".apply-result")).toContainText("SC-104-007");
+  expect(outside.messages).toHaveLength(1);
+});
+
+test("doesn't save answers until everything is filled in", async ({ page, outside }) => {
+  await passBasicQuestions(page, scoredJob);
+  await next(page).click();
+  await fillAnswers(page, { name: "   " });
+  await next(page).click();
+  await fillAnswers(page, { email: "test@example" });
+  await next(page).click();
+  await fillAnswers(page);
+  await page.locator("#apply-1").selectOption("");
+  await next(page).click();
+  expect(outside.messages).toEqual([]);
+  await expect(page.locator(emailButton)).toHaveCount(0);
+});
+
+for (const [name, reply] of [["Google doesn't answer", "down"], ["the Sheet refuses the answers", { ok: false, error: "answers" }]]) {
+  test(`people can still apply when ${name}`, async ({ page, outside }) => {
+    outside.message = reply;
+    await passBasicQuestions(page, scoredJob);
+    await fillAnswers(page);
+    await next(page).click();
+    await expect(page.locator(".apply-result")).toContainText("couldn’t save your answers");
+    const link = await emailLink(page);
+    expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104)");
+    expect(link.searchParams.get("body")).toContain("3. How many years have you tested apps? 5 years or more");
+    expect(link.searchParams.get("body")).toContain("4. What is your highest testing certification? Expert & Lead");
+    expect(link.href.length).toBeLessThan(2000);
+  });
+}
+
+test("people can still apply when an ad blocker stops the security check", async ({ page, outside }) => {
+  await page.route("**/turnstile/**", (route) => route.abort());
+  await passBasicQuestions(page, scoredJob);
+  await fillAnswers(page);
+  await next(page).click();
+  await expect(page.locator(".apply-result")).toContainText("couldn’t save your answers");
+  await expect(page.locator(emailButton)).toBeVisible();
+  expect(outside.messages).toEqual([]);
+});
+
+test("asks for the security check when it hasn't passed", async ({ page, outside }) => {
+  await page.route("**/turnstile/**", (route) => route.fulfill({
+    contentType: "text/javascript", body: "window.turnstile = { render() { return 'widget'; }, remove() {} };",
+  }));
+  await passBasicQuestions(page, scoredJob);
+  await fillAnswers(page);
+  await next(page).click();
+  await expect(page.locator(".job-answers .form-status")).toHaveText(/complete the security check.*hr@sctechconsultancy\.com/);
+  expect(outside.messages).toEqual([]);
+});
+
+test("says so when the job reached its limit meanwhile", async ({ page, outside }) => {
+  outside.message = { ok: false, error: "closed" };
+  await passBasicQuestions(page, scoredJob);
+  await fillAnswers(page);
+  await next(page).click();
+  await expect(page.locator(".apply-result")).toContainText("This Job Has Closed");
+  await expect(page.locator(emailButton)).toHaveCount(0);
+});
+
+test("a mistake in the Question Sets tab doesn't break the page", async ({ page, outside }) => {
+  for (const scored of ["text", [null, 5, { question: "One answer?", answers: ["Yes"] }, { answers: ["A", "B"] }]]) {
+    outside.jobs = [{ ...scoredJob, scored }];
+    await passBasicQuestions(page, scoredJob);
+    await expect(page.locator(emailButton)).toBeVisible();
+  }
 });
