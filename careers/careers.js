@@ -9,6 +9,13 @@
     error: "We can’t show our openings right now. Please try again later or email ",
   };
 
+  // Asked for every job. People can apply only if they answer Yes to every question.
+  // Employers may ask about the right to work and visa sponsorship. Don't ask for citizenship or a green card
+  const STANDARD_QUESTIONS = [
+    "Are you legally authorized to work in the United States?",
+    "Can you work in the United States, now and in the future, without visa sponsorship from an employer (for example, H-1B)?",
+  ];
+
   const main = document.getElementById("main");
   const list = document.getElementById("job-list");
   const details = document.getElementById("job-details");
@@ -44,8 +51,11 @@
   const jobUrl = (job) => `/careers/?job=${encodeURIComponent(job.id)}`;
 
   // The Sheet is filled in by hand, so an empty cell or a plain number must not break the page
-  const FIELDS = ["id", "title", "description", "location", "type", "setting", "pay", "posted", "closes", "duties", "skills"];
+  const FIELDS = ["id", "title", "description", "location", "type", "setting", "pay", "posted", "closes", "duties", "skills", "questions"];
   const cleanJob = (job) => Object.fromEntries(FIELDS.map((name) => [name, String(job[name] ?? "").trim()]));
+
+  // The standard questions, then the job's own from the Sheet. A number typed at the start is dropped
+  const questionsFor = (job) => [...STANDARD_QUESTIONS, ...lines(job.questions.replace(/^\s*\d+[.)]\s*/gm, ""))];
 
   // "2027-01-31" becomes "January 31, 2027". Anything that isn't a date is left out
   function longDate(text) {
@@ -82,8 +92,65 @@
 
   // ---------- One job ----------
   function applyLink(subject, job) {
-    const body = `Hello,\r\n\r\nI would like to apply for ${job.title} (${job.id}). My resume is attached.\r\n\r\nName:\r\nPhone:\r\n`;
-    return `mailto:${hrEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const link = (list) => {
+      const body = `Hello,\r\n\r\nI would like to apply for ${job.title} (${job.id}). My resume is attached.\r\n\r\n`
+        + `Name:\r\nPhone:\r\n\r\nMy answers:\r\n${list.join("\r\n")}\r\n`;
+      return `mailto:${hrEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    const full = link(questionsFor(job).map((text, i) => `${i + 1}. ${text} Yes`));
+    // Some email apps don't open links longer than about 2,000 characters, so leave the questions out of a long one
+    return full.length <= 1900 ? full : link(["I answered Yes to every question for this job."]);
+  }
+
+  function howToApply(job) {
+    const subject = `Application: ${job.title} (${job.id})`;
+    return [
+      make("h2", "", "How to Apply"),
+      make("p", "", "Thank you. Press the button to open an email to our HR team. Attach your resume before you send it."),
+      makeLink("primary-btn", applyLink(subject, job), "Apply by Email"),
+      make("p", "", "If the button doesn’t open your email, write to ", makeLink("", `mailto:${hrEmail}`, hrEmail),
+        " with your answers and this subject: ", make("strong", "", subject)),
+      make("p", "form-note", "Our ", makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application."),
+    ];
+  }
+
+  function notAMatch() {
+    const text = make("p", "", "Based on your answers, this job isn’t a match right now. If you chose an answer by mistake, you can change it above.");
+    if (jobs.length > 1) text.append(" You can also see our ", makeLink("job-back-text", "/careers/", "other open jobs"), ".");
+    return [make("h2", "", "Thank You for Your Interest"), text];
+  }
+
+  // The questions come first. The email button is added only when every answer is Yes.
+  // Answers stay in the visitor's browser until they send the email
+  function applySection(job) {
+    const questions = questionsFor(job);
+    const result = make("div", "apply-result");
+    result.hidden = true;
+
+    const form = make("form", "job-questions",
+      make("h2", "", "Before You Apply"),
+      make("p", "", "Please answer these questions first."),
+      ...questions.map((text, i) => make("fieldset", "", make("legend", "", text),
+        ...["Yes", "No"].map((value) => {
+          const input = make("input");
+          Object.assign(input, { type: "radio", name: `q${i}`, value, required: true });
+          return make("label", "", input, value);
+        }))),
+      make("button", "primary-btn", "Continue"));
+
+    form.addEventListener("change", () => { result.hidden = true; });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const answers = [...new FormData(form).values()];
+      const allYes = answers.length === questions.length && answers.every((answer) => answer === "Yes");
+      result.replaceChildren(...(allYes ? howToApply(job) : notAMatch()));
+      result.hidden = false;
+      const heading = result.querySelector("h2");
+      heading.tabIndex = -1;
+      heading.focus();
+    });
+
+    return make("section", "job-apply", form, result);
   }
 
   function showJob(job) {
@@ -114,14 +181,7 @@
       if (items.length) details.append(make("h2", "", title), make("ul", "", ...items.map((item) => make("li", "", item))));
     });
 
-    const subject = `Application: ${job.title} (${job.id})`;
-    details.append(make("section", "job-apply",
-      make("h2", "", "How to Apply"),
-      make("p", "", "Press the button to open an email to our HR team. Attach your resume before you send it."),
-      makeLink("primary-btn", applyLink(subject, job), "Apply by Email"),
-      make("p", "", "If the button doesn’t open your email, write to ", makeLink("", `mailto:${hrEmail}`, hrEmail),
-        " with this subject: ", make("strong", "", subject)),
-      make("p", "form-note", "Our ", makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application.")));
+    details.append(applySection(job));
 
     list.hidden = true;
     details.hidden = false;
@@ -140,7 +200,7 @@
 
   // Move between the list and a job without loading the page again
   main.addEventListener("click", (event) => {
-    const link = event.target.closest(".job-link, .job-back");
+    const link = event.target.closest(".job-link, .job-back, .job-back-text");
     if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     history.pushState(null, "", link.getAttribute("href"));
