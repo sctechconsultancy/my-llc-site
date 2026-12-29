@@ -11,8 +11,8 @@
     checking: "Almost done. If the security box below asks you to, please tick it.",
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
-    already: "You've already rated us today. Thank you! 💙",
-    error: "Sorry, that didn't save. Please try again.",
+    already: "You’ve already rated us today. Thank you! 💙",
+    error: "Sorry, that didn’t save. Please try again.",
     blocked: "Sorry, the security check didn’t load, so your rating wasn’t saved. An ad blocker or office network may be blocking it. Please try again, or email ",
     limit: "That’s the most we can save. Please check that the end wasn’t cut off.",
   };

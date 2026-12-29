@@ -78,7 +78,7 @@ form.addEventListener("submit", async (event) => {
   // Turnstile adds this hidden field once the visitor passes the check
   const token = form.querySelector('[name="cf-turnstile-response"]');
   if (!token || !token.value) {
-    showStatus(`Please complete the security check, then press Send Message. If you don't see it, email ${contactEmail()}.`, true);
+    showStatus(`Please complete the security check, then press Send Message. If you don’t see it, email ${contactEmail()}.`, true);
     return;
   }
 

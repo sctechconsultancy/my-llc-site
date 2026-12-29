@@ -1242,3 +1242,39 @@ h4 {
     scroll-behavior: smooth;
   }
 }
+
+/* Windows high contrast mode removes background colors, so buttons need a border there, and the LinkedIn icon a color */
+@media (forced-colors: active) {
+  .primary-btn,
+  .job-link,
+  .top-nav .nav-btn {
+    border: 1px solid;
+  }
+
+  .linkedin::before {
+    background: LinkText;
+    forced-color-adjust: none;
+  }
+}
+
+/* On paper: no menu or "Ask a Question" button, and dark text where the screen has white text on navy */
+@media print {
+  .top-nav,
+  .ask-btn,
+  .hero-art,
+  .service-top svg {
+    display: none;
+  }
+
+  .hero,
+  .service-top,
+  .ready,
+  .site-footer {
+    background: none;
+  }
+
+  :is(.hero, .service-top, .ready, .site-footer) *,
+  .job-link {
+    color: black !important;
+  }
+}
