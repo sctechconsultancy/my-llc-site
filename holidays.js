@@ -1,5 +1,5 @@
 // "On the Calendar" on the homepage. It shows a greeting from three days before a US holiday until
-// the end of the day (a week before for Christmas). On other days it shows today's date.
+// the end of the day (a week before for Christmas). On other days it shows today’s date and the time.
 // Every visitor sees the date in US Central time, wherever they are
 
 (() => {
@@ -85,14 +85,36 @@
            </div>
          </div>
          <div class="greeting-text">
-           <h3>Today’s Date</h3>
-           <p>${write(today, full)}</p>
+           <div>
+             <h3>Today’s Date</h3>
+             <p>${write(today, full)}</p>
+           </div>
+           <div class="clock">
+             <h3>Central Time</h3>
+             <p><span class="clock-time"></span> <span class="clock-zone"></span></p>
+           </div>
          </div>`;
     box.classList.toggle("today", !next);
     box.closest("section").hidden = false;
   }
 
-  show();
+  // The time in US Central. The zone changes between CST and CDT by itself
+  const centralTime = new Intl.DateTimeFormat("en-US",
+    { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+
+  function tick() {
+    show();
+    const time = box.querySelector(".clock-time");
+    if (!time) return;
+    const part = Object.fromEntries(centralTime.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const now = `${part.hour}:${part.minute}\u00a0${part.dayPeriod}`;
+    if (time.textContent === now) return;
+    time.textContent = now;
+    box.querySelector(".clock-zone").textContent = part.timeZoneName;
+  }
+
+  tick();
+  setInterval(tick, 1000);
   // For a page left open overnight
-  document.addEventListener("visibilitychange", show);
+  document.addEventListener("visibilitychange", tick);
 })();
