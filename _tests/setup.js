@@ -24,6 +24,15 @@ const jobs = [
     id: "SC-103", title: "Cloud Engineer", description: "Description.", location: "Dallas, TX", type: "Full-time",
     setting: "Hybrid", pay: "", posted: "2026-12-28", closes: "", duties: "", skills: "", questions: "",
   },
+  {
+    id: "SC-104", title: "Scored Developer", description: "Description.", location: "Remote (USA)", type: "Contract",
+    setting: "Remote", pay: "", posted: "2026-12-28", closes: "", duties: "", skills: "", questions: "",
+    scored: [
+      { question: "How many years have you tested apps?", answers: ["Less than 1 year", "1 to 2 years", "5 years or more"] },
+      { question: "What is your highest testing certification?", answers: ["None", "Basic", "Expert & Lead"] },
+      { question: "When can you start?", answers: ["Within 30 days", "Later"] },
+    ],
+  },
 ];
 
 // Stands in for Cloudflare's security box. It passes at once
@@ -98,4 +107,21 @@ const test = base.extend({
   },
 });
 
-module.exports = { test, expect, pages, jobs, site };
+// Opens a job without questions of its own, and answers Yes to the two standard ones
+async function passBasicQuestions(page, job) {
+  await page.goto(`/careers/?job=${job.id}`);
+  for (const i of [0, 1]) await page.locator(`input[name=q${i}][value=Yes]`).check();
+  await page.locator(".job-questions button").click();
+  if (job.scored?.length) await page.waitForTimeout(100); // the stand-in for the security check passes in 20 ms
+}
+
+// Fills in the name, email and the last answer of each scored question
+async function fillAnswers(page, { name = "Test Person", email = "test@example.com" } = {}) {
+  await page.locator("#apply-name").fill(name);
+  await page.locator("#apply-email").fill(email);
+  for (const list of await page.locator(".job-answers select").all()) {
+    await list.selectOption({ index: (await list.locator("option").count()) - 1 });
+  }
+}
+
+module.exports = { test, expect, pages, jobs, site, passBasicQuestions, fillAnswers };

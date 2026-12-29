@@ -250,6 +250,23 @@
   scroll-margin-top: 120px;
 }
 
+/* Name, email and the scored questions */
+.job-answers {
+  margin-top: 20px;
+}
+
+.job-answers .job-check {
+  margin-bottom: 20px;
+}
+
+.job-answers .primary-btn {
+  margin-block: 0;
+}
+
+.job-answers .form-note {
+  margin-bottom: 20px;
+}
+
 .careers > .follow {
   margin-top: 36px;
 }
@@ -308,5 +325,9 @@
 
   .job-apply {
     padding: 24px 20px;
+  }
+
+  .apply-result {
+    padding: 20px 16px;
   }
 }

@@ -7,6 +7,8 @@
     closed: "This job is no longer open.",
     others: "This job is no longer open. Here are our other open jobs.",
     error: "We can’t show our openings right now. Please try again later or email ",
+    saving: "Saving…",
+    security: "Please complete the security check, then press Save and Continue. If you don’t see it, email ",
   };
 
   // Asked for every job. People can apply only if they answer Yes to every question.
@@ -31,6 +33,8 @@
   let jobs = [];
   let shown; // the part of the address after "?" that the page is showing
 
+  const TURNSTILE = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+
   // ---------- Build page elements ----------
   // Text from the Sheet is always added as plain text, so it can't add code to the page
   function make(tag, className, ...content) {
@@ -53,7 +57,19 @@
 
   // The Sheet is filled in by hand, so an empty cell or a plain number must not break the page
   const FIELDS = ["id", "title", "description", "location", "type", "setting", "pay", "posted", "closes", "duties", "skills", "questions"];
-  const cleanJob = (job) => Object.fromEntries(FIELDS.map((name) => [name, String(job[name] ?? "").trim()]));
+  const cleanJob = (job) => ({
+    ...Object.fromEntries(FIELDS.map((name) => [name, String(job[name] ?? "").trim()])),
+    scored: cleanScored(job.scored),
+  });
+
+  // Questions with a list of answers, from the "Question Sets" tab. The Sheet never sends the points,
+  // so visitors can't see them here
+  const cleanScored = (list) => (Array.isArray(list) ? list : [])
+    .map((item) => ({
+      question: String(item?.question ?? "").trim(),
+      answers: (Array.isArray(item?.answers) ? item.answers : []).map((answer) => String(answer).trim()).filter(Boolean),
+    }))
+    .filter(({ question, answers }) => question && answers.length > 1);
 
   // The standard questions, then the job's own from the Sheet. A number typed at the start is dropped,
   // but not a decimal, as in "2.5 years of experience?"
@@ -93,41 +109,229 @@
   }
 
   // ---------- One job ----------
-  function applyLink(subject, job) {
+  // "saved" is what the applicant typed, for jobs that have scored questions. It has a number once the Sheet has saved it
+  function applyLink(subject, job, { number, name = "", answers = [] }) {
     const link = (list) => {
       const body = `Hello,\r\n\r\nI would like to apply for ${job.title} (${job.id}). My resume is attached.\r\n\r\n`
-        + `Name:\r\nPhone:\r\n\r\nMy answers:\r\n${list.join("\r\n")}\r\n`;
+        + `${number ? `Application number: ${number}\r\n` : ""}Name: ${name}\r\nPhone:\r\n\r\nMy answers:\r\n${list.join("\r\n")}\r\n`;
       return `mailto:${hrEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     };
-    const full = link(questionsFor(job).map((text, i) => `${i + 1}. ${text} Yes`));
-    // Some email apps don't open links longer than about 2,000 characters, so leave the questions out of a long one
-    return full.length <= 1900 ? full : link(["I answered Yes to every question for this job."]);
+    const unsaved = number ? [] : answers.map(({ question, answer }) => `${question} ${answer}`);
+    const full = link([...questionsFor(job).map((text) => `${text} Yes`), ...unsaved].map((line, i) => `${i + 1}. ${line}`));
+    // Some email apps don't open links longer than about 2,000 characters, so leave the Yes or No questions out of a long one
+    return full.length <= 1900 ? full : link(["I answered Yes to every question for this job.", ...unsaved]);
   }
 
-  function howToApply(job) {
-    const subject = `Application: ${job.title} (${job.id})`;
+  function howToApply(job, saved = {}) {
+    const { number, answers } = saved;
+    const subject = `Application: ${job.title} (${number || job.id})`;
+    const steps = "Press the button to open an email to our HR team. Attach your resume before you send it.";
+    const intro = number
+      ? [
+        make("p", "", "Thank you. Your application number is ", make("strong", "", number), "."),
+        make("p", "", `${steps} We can review your application only after we get your resume.`),
+      ]
+      : [make("p", "", answers
+        ? `Sorry, we couldn’t save your answers, so we’ve put them in the email instead. ${steps}`
+        : `Thank you. ${steps}`)];
     return [
-      make("h2", "", "How to Apply"),
-      make("p", "", "Thank you. Press the button to open an email to our HR team. Attach your resume before you send it."),
-      makeLink("primary-btn", applyLink(subject, job), "Apply by Email"),
+      make("h2", "", number ? "Last Step: Email Your Resume" : "How to Apply"),
+      ...intro,
+      makeLink("primary-btn", applyLink(subject, job, saved), "Apply by Email"),
       make("p", "", "If the button doesn’t open your email, write to ", makeLink("", `mailto:${hrEmail}`, hrEmail),
-        " with your answers and this subject: ", make("strong", "", subject)),
+        number ? " with this subject: " : " with your answers and this subject: ", make("strong", "", subject)),
       make("p", "form-note", "Our ", makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application."),
     ];
   }
 
-  function notAMatch() {
-    const text = make("p", "", "Based on your answers, this job isn’t a match right now. If you chose an answer by mistake, you can change it above.");
+  function seeOtherJobs(text) {
     if (jobs.length > 1) text.append(" You can also see our ", makeLink("job-back-text", "/careers/", "other open jobs"), ".");
-    return [make("h2", "", "Thank You for Your Interest"), text];
+    return text;
   }
 
-  // The questions come first. The email button is added only when every answer is Yes.
-  // Answers stay in the visitor's browser until they send the email
+  function notAMatch() {
+    return [
+      make("h2", "", "Thank You for Your Interest"),
+      seeOtherJobs(make("p", "", "Based on your answers, this job isn’t a match right now. If you chose an answer by mistake, you can change it above.")),
+    ];
+  }
+
+  // The job reached its limit or closing date while the page was open
+  function justClosed() {
+    return [
+      make("h2", "", "This Job Has Closed"),
+      seeOtherJobs(make("p", "", "Sorry, we stopped taking applications for this job while you had this page open.")),
+    ];
+  }
+
+  // ---------- Cloudflare's security check ----------
+  let loadingCheck;
+  let widgetId = null;
+
+  // Shows the check in this box. Afterwards "token" is filled in when the visitor passes,
+  // or "blocked" is true when the check can't run, for example because of an ad blocker
+  function securityCheck(box) {
+    const check = { token: "", blocked: false };
+    loadingCheck ??= new Promise((resolve) => {
+      if (window.turnstile) return resolve(true);
+      const script = make("script");
+      script.src = TURNSTILE;
+      script.onload = () => resolve(true);
+      script.onerror = () => {
+        script.remove();
+        loadingCheck = null; // so the next try loads it again
+        resolve(false);
+      };
+      document.head.append(script);
+    });
+    loadingCheck.then((loaded) => {
+      if (!loaded) {
+        check.blocked = true;
+        return;
+      }
+      if (!box.isConnected) return; // the visitor has moved on
+      if (widgetId !== null) window.turnstile.remove(widgetId);
+      widgetId = window.turnstile.render(box, {
+        sitekey: main.dataset.sitekey,
+        action: "job-application", // the Google script accepts only this action
+        theme: "light",
+        size: box.clientWidth < 300 ? "compact" : "flexible", // flexible needs 300px
+        callback(token) {
+          Object.assign(check, { token, blocked: false });
+        },
+        "expired-callback"() {
+          check.token = "";
+        },
+        "error-callback"() {
+          Object.assign(check, { token: "", blocked: true });
+          return true;
+        },
+      });
+    });
+    return check;
+  }
+
+  // ---------- Scored questions ----------
+  // Saves the answers in the private Applicants Sheet, which gives each applicant a number
+  async function saveAnswers(job, person, token) {
+    // Stop waiting if Google does not answer
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(main.dataset.api, {
+        method: "POST",
+        signal: controller.signal,
+        body: new URLSearchParams({ ...person, job: job.id, answers: JSON.stringify(person.answers), token }),
+      });
+      return await response.json();
+    } catch {
+      return { ok: false };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function field(id, label, control) {
+    Object.assign(control, { id, required: true });
+    const text = make("label", "", label);
+    text.htmlFor = id;
+    return make("div", "form-row", text, control);
+  }
+
+  // Name, email and the questions with a list of answers. "finish" gets what the page should show next
+  function answersForm(job, finish) {
+    const name = make("input");
+    Object.assign(name, { type: "text", name: "name", autocomplete: "name", maxLength: 100 });
+    const email = make("input");
+    Object.assign(email, {
+      type: "email", name: "email", autocomplete: "email", maxLength: 254,
+      pattern: "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}", title: "Enter a full email address, such as name@example.com",
+    });
+    const lists = job.scored.map(({ answers }) => make("select", "",
+      new Option("Choose an answer", ""), ...answers.map((answer) => new Option(answer, answer))));
+
+    // Spam trap: people never see this field, bots often fill it
+    const trap = make("input");
+    Object.assign(trap, { type: "text", name: "website", hidden: true, tabIndex: -1, autocomplete: "off" });
+
+    const box = make("div", "job-check");
+    const message = make("p", "form-status");
+    message.setAttribute("role", "status");
+    const button = make("button", "primary-btn", "Save and Continue");
+
+    const form = make("form", "job-answers",
+      make("div", "form-pair", field("apply-name", "Name", name), field("apply-email", "Email", email)),
+      ...lists.map((list, i) => field(`apply-${i}`, job.scored[i].question, list)),
+      trap,
+      box,
+      make("p", "form-note", "We save your name, email and answers when you press Save and Continue. Our ",
+        makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application."),
+      button,
+      message);
+
+    // A field holding only spaces counts as empty
+    [name, email].forEach((input) => input.addEventListener("change", () => { input.value = input.value.trim(); }));
+
+    let check;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      message.classList.remove("error");
+      if (!check.token && !check.blocked) {
+        message.classList.add("error");
+        message.append(TEXT.security, makeLink("", `mailto:${hrEmail}`, hrEmail), ".");
+        return;
+      }
+
+      const person = {
+        name: name.value.trim(),
+        email: email.value.trim(),
+        website: trap.value,
+        answers: job.scored.map(({ question }, i) => ({ question, answer: lists[i].value })),
+      };
+      button.disabled = true;
+      message.textContent = TEXT.saving;
+      // If the answers can't be saved, the applicant can still send them by email
+      const reply = check.token ? await saveAnswers(job, person, check.token) : { ok: false };
+      button.disabled = false;
+      message.textContent = "";
+      if (reply.error === "closed") return finish(justClosed());
+      finish(howToApply(job, { ...person, number: reply.ok ? String(reply.number ?? "") : "" }));
+    });
+
+    return {
+      content: [
+        make("h2", "", "About Your Experience"),
+        make("p", "", "Please answer every question. We’ll compare your answers with your resume."),
+        form,
+      ],
+      ready() {
+        check = securityCheck(box);
+      },
+    };
+  }
+
+  // The Yes or No questions come first, and the visitor can go on only when every answer is Yes. These answers
+  // stay in the visitor's browser until they send the email. The scored questions are next, if the job has any
   function applySection(job) {
     const questions = questionsFor(job);
     const result = make("div", "apply-result");
     result.hidden = true;
+
+    function showResult(content) {
+      result.replaceChildren(...content);
+      result.hidden = false;
+      const heading = result.querySelector("h2");
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+
+    // Kept, so changing a Yes or No answer doesn't clear what the visitor typed or ask them to send it again
+    let finished;
+    const scored = job.scored.length > 0 && answersForm(job, (content) => {
+      finished = content;
+      if (!result.hidden) showResult(content); // hidden when the visitor changed a Yes or No answer meanwhile
+    });
 
     const form = make("form", "job-questions",
       make("h2", "", "Before You Apply"),
@@ -145,11 +349,11 @@
       event.preventDefault();
       const answers = [...new FormData(form).values()];
       const allYes = answers.length === questions.length && answers.every((answer) => answer === "Yes");
-      result.replaceChildren(...(allYes ? howToApply(job) : notAMatch()));
-      result.hidden = false;
-      const heading = result.querySelector("h2");
-      heading.tabIndex = -1;
-      heading.focus();
+      if (!allYes) return showResult(notAMatch());
+      if (!scored) return showResult(howToApply(job));
+      if (finished) return showResult(finished);
+      showResult(scored.content);
+      scored.ready();
     });
 
     return make("section", "job-apply", form, result);

@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://www.sctechconsultancy.com/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="/styles.css?v=18" />
-  <link rel="stylesheet" href="/careers/careers.css?v=4" />
+  <link rel="stylesheet" href="/careers/careers.css?v=5" />
 </head>
 
 <body>
@@ -46,8 +46,9 @@
   </header>
 
   <!-- careers.js fills this page from the job Sheet. data-api is the web app link of the
-       Google script in that Sheet. It sends only open jobs, so the link can be public -->
-  <main id="main" class="wrap careers loading" data-api="https://script.google.com/macros/s/AKfycbzVW6qNeMJ6DDgitebVVbuqgpdSdaWEK_g3Pu6DeLVMcNVwLSVu_BpDV3XEwBvb2JkCyA/exec">
+       Google script in that Sheet. It sends only open jobs, so the link can be public.
+       data-sitekey is Cloudflare's security check. It is public too; the secret key lives in Apps Script -->
+  <main id="main" class="wrap careers loading" data-sitekey="0x4AAAAAAG8S2MEl8hcrBbRu" data-api="https://script.google.com/macros/s/AKfycbzVW6qNeMJ6DDgitebVVbuqgpdSdaWEK_g3Pu6DeLVMcNVwLSVu_BpDV3XEwBvb2JkCyA/exec">
     <section id="job-list">
       <h1 tabindex="-1">Careers</h1>
       <p class="careers-intro" hidden>Choose a job to read the details and apply by email.</p>
@@ -116,7 +117,7 @@
   </footer>
 
   <script src="/year.js?v=2"></script>
-  <script src="/careers/careers.js?v=4"></script>
+  <script src="/careers/careers.js?v=5"></script>
   <!-- Cloudflare Web Analytics: counts visits without cookies. The token is public -->
   <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "22c102c328c64f7290af3191764430a4"}'></script>
 </body>

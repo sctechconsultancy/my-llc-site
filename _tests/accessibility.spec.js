@@ -1,6 +1,6 @@
 // Every page works for people with disabilities, as far as an automatic scan can tell
 const { AxeBuilder } = require("@axe-core/playwright");
-const { test, expect, pages, jobs } = require("./setup");
+const { test, expect, pages, jobs, passBasicQuestions, fillAnswers } = require("./setup");
 
 const scan = async (page) => {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -25,6 +25,16 @@ test("the email button for a job is accessible", async ({ page }) => {
   await page.goto(`/careers/?job=${jobs[0].id}`);
   for (let i = 0; i < 4; i++) await page.locator(`input[name=q${i}][value=Yes]`).check();
   await page.getByRole("button", { name: "Continue" }).click();
+  await scan(page);
+});
+
+test("the scored questions for a job are accessible", async ({ page, outside }) => {
+  outside.message = { ok: true, number: "SC-104-001" };
+  await passBasicQuestions(page, jobs.find((job) => job.scored));
+  await scan(page);
+  await fillAnswers(page);
+  await page.locator(".job-answers button").click();
+  await expect(page.locator(".apply-result")).toContainText("SC-104-001");
   await scan(page);
 });
 
