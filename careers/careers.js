@@ -29,6 +29,7 @@
   const listTitle = document.title;
 
   let jobs = [];
+  let shown; // the part of the address after "?" that the page is showing
 
   // ---------- Build page elements ----------
   // Text from the Sheet is always added as plain text, so it can't add code to the page
@@ -54,8 +55,9 @@
   const FIELDS = ["id", "title", "description", "location", "type", "setting", "pay", "posted", "closes", "duties", "skills", "questions"];
   const cleanJob = (job) => Object.fromEntries(FIELDS.map((name) => [name, String(job[name] ?? "").trim()]));
 
-  // The standard questions, then the job's own from the Sheet. A number typed at the start is dropped
-  const questionsFor = (job) => [...STANDARD_QUESTIONS, ...lines(job.questions.replace(/^\s*\d+[.)]\s*/gm, ""))];
+  // The standard questions, then the job's own from the Sheet. A number typed at the start is dropped,
+  // but not a decimal, as in "2.5 years of experience?"
+  const questionsFor = (job) => [...STANDARD_QUESTIONS, ...lines(job.questions.replace(/^\s*\d+[.)](?!\d)\s*/gm, ""))];
 
   // "2027-01-31" becomes "January 31, 2027". Anything that isn't a date is left out
   function longDate(text) {
@@ -191,7 +193,9 @@
 
   // ---------- Show what the address asks for ----------
   function show() {
-    const id = new URLSearchParams(location.search).get("job");
+    main.classList.remove("loading");
+    shown = location.search;
+    const id = new URLSearchParams(shown).get("job");
     if (!id) return showList();
     const job = jobs.find((item) => item.id.toLowerCase() === id.trim().toLowerCase());
     if (job) return showJob(job);
@@ -223,13 +227,17 @@
       if (!result.ok) throw new Error("The Sheet could not be read");
       jobs = result.jobs.map(cleanJob).filter((job) => job.id && job.title);
     } catch {
+      main.classList.remove("loading");
       status.replaceChildren(TEXT.error, makeLink("", `mailto:${hrEmail}`, hrEmail), ".");
       return;
     } finally {
       clearTimeout(timer);
     }
     show();
-    window.addEventListener("popstate", show);
+    // The browser's Back and Forward buttons. "Skip to content" also ends up here, and must not clear the answers
+    window.addEventListener("popstate", () => {
+      if (location.search !== shown) show();
+    });
   }
 
   load();
