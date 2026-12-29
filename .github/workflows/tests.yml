@@ -1,0 +1,52 @@
+# Tests the website after every change, on every branch. See _tests/README.md
+name: Website tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests in ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Has the browsers ready to use. The version must match @playwright/test in _tests/package.json
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --user 1001 --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chrome
+            browser: chromium
+            projects: --project=chrome-computer --project=chrome-android --project=files --project=speed
+          - name: Firefox
+            browser: firefox
+            projects: --project=firefox-computer
+          - name: Safari
+            browser: webkit
+            projects: --project=safari-computer --project=safari-iphone --project=safari-ipad
+    defaults:
+      run:
+        working-directory: _tests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci
+      - run: npx playwright test ${{ matrix.projects }}
+      - name: Keep the report, with pictures of anything that failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report-${{ matrix.browser }}
+          path: _tests/playwright-report
+          retention-days: 14
