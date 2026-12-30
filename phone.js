@@ -43,6 +43,14 @@ const addCountryCodes = (() => {
   // Several countries share these codes, so this is the one to choose for a number that starts with +44, for example
   const MAIN_COUNTRY = { 1: "US", 7: "RU", 39: "IT", 44: "GB", 212: "MA", 262: "RE", 358: "FI", 590: "GP", 599: "CW" };
 
+  // In these countries a number starts with 0 only when you call from inside the country, so the 0 is left out after the
+  // code: 07911 123456 in the UK is +44 7911 123456. Some others, such as Italy, keep it, so they aren't listed
+  const DROPS_ZERO = new Set(("20 27 31 32 33 40 41 43 44 46 49 60 61 62 63 64 66 81 82 84 86 90 91 92 94 "
+    + "233 234 254 353 358 380 880 886 966 971 972 977").split(" "));
+  // How many digits a number has after the code, where that is always the same. A longer number
+  // that starts with the code had the code typed twice, such as 91 98765 43210 with India chosen
+  const DIGITS = { 27: 9, 31: 9, 33: 9, 34: 9, 44: 10, 48: 9, 52: 10, 61: 9, 65: 8, 91: 10, 92: 10, 234: 10, 971: 9 };
+
   // Each flag is made of two special letters: U and S for the USA. Windows shows the letters
   const flag = (id) => String.fromCodePoint(...[...id].map((letter) => 127397 + letter.charCodeAt(0)));
 
@@ -86,8 +94,13 @@ const addCountryCodes = (() => {
         }
       } else if (code() === "1" && /^1\d{10}$/.test(digits())) {
         cut(1);
+      } else if (DIGITS[code()] && new RegExp(`^${code()}0?\\d{${DIGITS[code()]}}$`).test(digits())) {
+        cut(code().length);
       }
+      if (DROPS_ZERO.has(code()) && /^0[1-9]/.test(digits())) cut(1);
       check();
+      // No country has this code, so nobody could call the number back
+      if (phone.value.startsWith("+")) phone.setCustomValidity("Check the country code after the +, or remove the + and choose the country in the list.");
     }
 
     // Numbers with +1 always have 10 digits

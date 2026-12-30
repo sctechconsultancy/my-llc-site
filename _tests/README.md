@@ -26,10 +26,16 @@ Merge only when it's green.
 
 New pages are tested automatically.
 
+## The live website
+
+`live-check.js` opens the real website every morning: every page, the job list, the contact form's script, the rating
+service and links to other websites. It never sends anything. If something is broken, GitHub emails the account owner.
+To run it now, open **Actions**, then **Live website check**, then **Run workflow**.
+GitHub turns it off after 60 days without any change to the repo, and emails you first. Press **Enable workflow** to start it again.
+
 ## What isn't tested
 
 - The Google scripts and Sheets, and the Cloudflare Worker. Send a real test message after changing those.
-- Links to other websites.
 
 ## Changing the site's wording
 
