@@ -274,8 +274,8 @@
 /* Notices for applicants */
 .careers-notes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px 48px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px 40px;
   margin-top: 64px;
   padding-top: 36px;
   border-top: 1px solid var(--line);
@@ -298,6 +298,12 @@
 
 .careers-notes p + p {
   margin-top: 10px;
+}
+
+@media (max-width: 940px) {
+  .careers-notes {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 700px) {
