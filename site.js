@@ -21,8 +21,18 @@ const services = {
   "cybersecurity": "Cybersecurity & Risk Management",
   "technical-advisory": "Technical Advisory & Implementation",
 };
+const service = form.querySelector("#service");
 const asked = new URLSearchParams(location.search).get("service");
-if (Object.hasOwn(services, asked)) form.querySelector("#service").value = services[asked];
+if (Object.hasOwn(services, asked)) service.value = services[asked];
+
+// "Something else" gets a box to type the service, the same as on the rating page
+const otherService = form.querySelector("#other-service");
+const showOtherService = () => { otherService.hidden = service.value !== "Something else"; };
+service.addEventListener("change", () => {
+  showOtherService();
+  if (!otherService.hidden) otherService.focus();
+});
+window.addEventListener("pageshow", showOtherService); // a browser can fill in the last choice again after a reload
 
 const phoneNumber = addCountryCodes(form.querySelector("#phone"), "country"); // in phone.js
 
@@ -88,10 +98,10 @@ form.addEventListener("submit", async (event) => {
   const fullNumber = phoneNumber.full();
   [data.contact] = data.contact.split(/[ ,]*(?:ext\.?|x|#) */i);
   const company = form.querySelector("#company").value.trim();
-  const service = form.querySelector("#service").value;
+  const serviceName = (!otherService.hidden && otherService.value.trim()) || service.value;
   const details = [
     company && `Company: ${company}`,
-    service && `Service: ${service}`,
+    serviceName && `Service: ${serviceName}`,
     fullNumber && `Phone: ${fullNumber}`,
     `Location: ${await visitorLocation()}`,
   ].filter(Boolean);
@@ -113,6 +123,7 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json();
     if (!result.ok) throw new Error("Not saved");
     form.reset();
+    showOtherService();
     limitNote.textContent = "";
     showStatus("Thank you. We received your message.");
   } catch (error) {

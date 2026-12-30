@@ -46,7 +46,7 @@
   </script>
 
   <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 
 <body>
@@ -267,6 +267,8 @@
                 <option>Technical Advisory &amp; Implementation</option>
                 <option>Something else</option>
               </select>
+              <!-- site.js shows this only for "Something else" -->
+              <input id="other-service" type="text" maxlength="50" placeholder="Type the service" aria-label="Type the service" hidden />
             </div>
           </div>
 
@@ -346,7 +348,7 @@
   <script src="year.js?v=2"></script>
   <!-- site.js must stay before Turnstile, because it sets the widget size -->
   <script src="phone.js?v=1"></script>
-  <script src="site.js?v=10"></script>
+  <script src="site.js?v=11"></script>
   <script src="ask.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 

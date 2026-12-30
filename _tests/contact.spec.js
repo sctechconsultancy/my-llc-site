@@ -91,10 +91,41 @@ test("sends the country code with the phone number", async ({ page, outside }) =
   expect(outside.messages.at(-1).reason).not.toContain("Phone:");
 });
 
+test("Something else gets a box to type the service", async ({ page, outside }) => {
+  await page.goto("/");
+  const box = page.locator(".contact-form").getByLabel("Type the service");
+  await expect(box).toBeHidden();
+  for (const [choose, typed, line] of [
+    ["Something else", " Website design ", "Service: Website design\n"],
+    ["Something else", "", "Service: Something else\n"],
+  ]) {
+    await page.locator("#service").selectOption(choose);
+    await expect(box).toBeVisible();
+    await expect(box).toBeFocused();
+    await fill(page, { "other-service": typed });
+    await send(page);
+    await expect(page.locator(status)).toHaveText(/Thank you/);
+    expect(outside.messages.at(-1).reason).toContain(line);
+    await expect(box, "hidden again for the next message").toBeHidden();
+    await expect(box).toHaveValue("");
+  }
+  // Someone who types a service and then picks one from the list gets the one from the list
+  await page.locator("#service").selectOption("Something else");
+  await box.fill("Website design");
+  await page.locator("#service").selectOption("Cybersecurity & Risk Management");
+  await expect(box).toBeHidden();
+  await fill(page);
+  await send(page);
+  await expect(page.locator(status)).toHaveText(/Thank you/);
+  expect(outside.messages.at(-1).reason).toContain("Service: Cybersecurity & Risk Management\n");
+  expect(outside.messages.at(-1).reason).not.toContain("Website design");
+});
+
 test("the longest possible message still fits", async ({ page, outside }) => {
-  await page.goto("/?service=it-strategy#contact");
+  await page.goto("/");
+  await page.locator("#service").selectOption("Something else");
   await page.locator("#country").selectOption("AE");
-  await fill(page, { company: "C".repeat(80), phone: "12345 67890 12345 x123456", reason: "R".repeat(1700) });
+  await fill(page, { "other-service": "S".repeat(50), company: "C".repeat(80), phone: "12345 67890 12345 x123456", reason: "R".repeat(1700) });
   await send(page);
   await expect(page.locator(status)).toHaveText(/Thank you/);
   // A location has at most 80 characters, and the Google script accepts 2,000 in all
