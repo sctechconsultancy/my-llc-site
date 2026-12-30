@@ -300,17 +300,6 @@
   margin-top: 10px;
 }
 
-/* The country code, then the phone number. Below each other when there is no room for both */
-.phone-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 13em) minmax(0, 1fr);
-  gap: 10px;
-}
-
-.phone-pair select {
-  text-overflow: ellipsis;
-}
-
 @media (max-width: 940px) {
   .careers-notes {
     grid-template-columns: 1fr 1fr;
@@ -346,9 +335,5 @@
 
   .apply-result {
     padding: 20px 16px;
-  }
-
-  .phone-pair {
-    grid-template-columns: 1fr;
   }
 }
