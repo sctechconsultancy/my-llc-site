@@ -4,7 +4,7 @@ const { test, expect } = require("./setup");
 const status = ".contact-form .form-status";
 
 async function fill(page, extra = {}) {
-  const fields = { name: "Test Person", email: "test@example.com", reason: "First line\nSecond line", ...extra };
+  const fields = { name: "Test Person", email: "test@example.com", phone: "(214) 555-0100", reason: "First line\nSecond line", ...extra };
   for (const [id, text] of Object.entries(fields)) await page.locator(`#${id}`).fill(text);
 }
 const send = (page) => page.locator(".contact-form button").click();
@@ -32,6 +32,10 @@ test("doesn't send an incomplete form", async ({ page, outside }) => {
   await send(page);
   await fill(page, { email: "test@example" });
   await send(page);
+  for (const phone of ["", "   ", "555 0100"]) {
+    await fill(page, { phone });
+    await send(page);
+  }
   expect(outside.messages).toEqual([]);
 });
 
@@ -83,12 +87,6 @@ test("sends the country code with the phone number", async ({ page, outside }) =
     expect(outside.messages.at(-1).reason, typed).toContain(`Phone: ${line}\nLocation: `);
     await expect(country, "USA again for the next message").toHaveValue("US");
   }
-  // Without a phone number there is no line about it
-  await fill(page);
-  await send(page);
-  await expect(page.locator(status)).toHaveText(/Thank you/);
-  expect(outside.messages.at(-1).contact).toBe("");
-  expect(outside.messages.at(-1).reason).not.toContain("Phone:");
 });
 
 test("Something else gets a box to describe the service", async ({ page, outside }) => {
@@ -96,9 +94,9 @@ test("Something else gets a box to describe the service", async ({ page, outside
   const box = page.locator(".contact-form").getByLabel("Which service do you need?");
   await expect(box).toBeHidden();
   for (const [typed, text] of [
-    [" Website design\nand a new logo ", "Service: Something else\nLocation: Dallas, Texas, US\n\n"
+    [" Website design\nand a new logo ", "Service: Something else\nPhone: +1 (214) 555-0100\nLocation: Dallas, Texas, US\n\n"
       + "Which service do you need?\nWebsite design\nand a new logo\n\nHow can we help?\nFirst line\nSecond line"],
-    ["  ", "Service: Something else\nLocation: Dallas, Texas, US\n\nHow can we help?\nFirst line\nSecond line"],
+    ["  ", "Service: Something else\nPhone: +1 (214) 555-0100\nLocation: Dallas, Texas, US\n\nHow can we help?\nFirst line\nSecond line"],
   ]) {
     await page.locator("#service").selectOption("Something else");
     await expect(box).toBeVisible();
@@ -160,7 +158,7 @@ test("accepts usual phone numbers and refuses others", async ({ page }) => {
     field.dispatchEvent(new Event("change"));
     return field.checkValidity();
   }, text);
-  for (const number of ["", "214 555 0100", "+1 (214) 555-0100", "214.555.0100 x12", "+91 98765 43210", "214\u2013555\u20130100"]) {
+  for (const number of ["214 555 0100", "+1 (214) 555-0100", "214.555.0100 x12", "+91 98765 43210", "214\u2013555\u20130100"]) {
     expect(await valid(number), number).toBe(true);
   }
   // The number with +91 chose India, and other countries can have short numbers
@@ -168,5 +166,5 @@ test("accepts usual phone numbers and refuses others", async ({ page }) => {
   expect(await valid("12345")).toBe(true);
   for (const number of ["1234", "call me", "98765 43210 x"]) expect(await valid(number), `India: ${number}`).toBe(false);
   await page.locator("#country").selectOption("US");
-  for (const number of ["12345", "555 0100", "call me", "214 555 0100 x"]) expect(await valid(number), number).toBe(false);
+  for (const number of ["", "12345", "555 0100", "call me", "214 555 0100 x"]) expect(await valid(number), number).toBe(false);
 });
