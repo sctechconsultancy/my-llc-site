@@ -19,7 +19,7 @@ test("sends the answers and the client code", async ({ page, outside }) => {
   await expect(page.locator("#rating")).toContainText("Thank you! Your feedback helps us improve.");
   expect(outside.ratings).toEqual([{
     rating: 5, recommend: true, service: "Cloud Architecture & Migration", comment: "Great work",
-    share: true, client: "K7Q4MX", token: "pass-1",
+    share: true, client: "K7Q4MX", token: "pass-1", visit: expect.stringMatching(/^[0-9a-f-]{36}$/),
   }]);
 });
 
@@ -36,6 +36,7 @@ test("a failed rating can be sent again", async ({ page, outside }) => {
   await expect(page.locator("#rating")).toContainText("Thank you!");
   expect(outside.ratings).toHaveLength(2);
   expect(outside.ratings[1]).toMatchObject({ rating: 3, recommend: false, service: "", comment: "", share: null });
+  expect(outside.ratings[1].visit, "the Worker can tell it is the same rating").toBe(outside.ratings[0].visit);
 });
 
 test("a second rating on the same day gets a clear message", async ({ page, outside }) => {
@@ -46,6 +47,16 @@ test("a second rating on the same day gets a clear message", async ({ page, outs
   await press(page, "Next");
   await press(page, "Skip");
   await expect(page.locator("#rating")).toContainText("You’ve already rated us today.");
+});
+
+test("a client's office that reached the daily limit gets a clear message", async ({ page, outside }) => {
+  outside.rating = { ok: false, error: "client_limit" };
+  await page.goto("/rate.html?c=K7Q4MX");
+  await press(page, "4 out of 5");
+  await press(page, "👍 Yes");
+  await press(page, "Next");
+  await press(page, "Skip");
+  await expect(page.locator("#rating")).toContainText("today’s limit of ratings from your office");
 });
 
 // People change their minds. This walks through the questions in random ways, with Back and edits, and

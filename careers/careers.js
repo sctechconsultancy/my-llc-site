@@ -23,11 +23,10 @@
   const details = document.getElementById("job-details");
   const intro = list.querySelector(".careers-intro");
   const status = list.querySelector(".careers-status");
-  const canonical = document.querySelector('link[rel="canonical"]');
 
   // Read the address from the footer, so it is written in only one place
   const hrEmail = document.querySelector(".site-footer a[href^='mailto:']").textContent;
-  const listUrl = canonical.href;
+  const listUrl = document.querySelector('meta[property="og:url"]').content;
   const listTitle = document.title;
 
   let jobs = [];
@@ -88,6 +87,114 @@
     return [job.location, job.type, repeated ? "" : job.setting].filter(Boolean).join(" · ");
   }
 
+  // ---------- For search engines ----------
+  // Every job has its own address, so Google can list it. Google asks for this tag to be added
+  // here only, and not in the HTML too, when the script decides the address
+  const canonical = document.createElement("link");
+  canonical.rel = "canonical";
+  function setAddress(url) {
+    canonical.href = url;
+    if (!canonical.isConnected) document.head.append(canonical);
+  }
+
+  const STATES = new Map(("AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware"
+    + "|DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky"
+    + "|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana"
+    + "|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota"
+    + "|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|PR Puerto Rico|RI Rhode Island|SC South Carolina|SD South Dakota"
+    + "|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming")
+    .split("|").flatMap((line) => [line.slice(0, 2), line.slice(3)].map((name) => [name.toLowerCase(), line.slice(0, 2)])));
+
+  const REMOTE = /^(fully |100% )?remote( \(.*\))?$/i;
+  const DATE = /^\d{4}-\d{2}-\d{2}/;
+
+  // "Dallas, TX, USA" or "Dallas, Texas". Every job is in the United States, because everyone is asked if they can work there.
+  // Returns nothing for text it can't read, such as two places in one cell
+  function workplace(job) {
+    if (REMOTE.test(job.setting || job.location)) {
+      return { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "USA" } };
+    }
+    if (!job.location || /[/;&()]|\b(or|and|remote|hybrid)\b/i.test(job.location)) return null;
+    const parts = job.location.split(",").map((part) => part.trim()).filter(Boolean);
+    if (/^(usa?|u\.s\.(a\.)?|united states( of america)?)$/i.test(parts.at(-1))) parts.pop();
+    const [city, state] = parts;
+    const code = state && STATES.get(state.toLowerCase());
+    if (parts.length > 2 || (state && !code)) return null;
+    return {
+      jobLocation: {
+        "@type": "Place",
+        address: {
+          "@type": "PostalAddress",
+          ...(city && { addressLocality: city }),
+          ...(code && { addressRegion: code }),
+          addressCountry: "US",
+        },
+      },
+    };
+  }
+
+  const EMPLOYMENT = [
+    ["FULL_TIME", /full[- ]?time/i], ["PART_TIME", /part[- ]?time/i], ["CONTRACTOR", /contract/i], ["TEMPORARY", /\btemp/i],
+    ["INTERN", /\bintern(ship)?\b/i], ["PER_DIEM", /per diem/i], ["VOLUNTEER", /volunteer/i],
+  ];
+
+  // "$90,000 to $100,000 a year" or "$50 an hour". Anything else, such as "Up to $90,000", is left out so Google can't misread it
+  function salary(pay) {
+    const found = pay.match(/^\$ ?([\d,.]+)(k?)(?: ?(?:to|-|–|—) ?\$? ?([\d,.]+)(k?))? ?(?:an?|per|\/) ?(hour|hr|day|week|month|year|yr)$/i);
+    if (!found) return null;
+    const [, low, lowK, high, highK, unit] = found;
+    const amount = (text, thousands) => Number(text.replaceAll(",", "")) * (thousands ? 1000 : 1);
+    const min = amount(low, lowK || (highK && Number(low.replaceAll(",", "")) < 1000));
+    const max = high ? amount(high, highK) : min;
+    if (!(min > 0) || !(max >= min)) return null;
+    const unitText = { hr: "HOUR", yr: "YEAR" }[unit.toLowerCase()] || unit.toUpperCase();
+    return {
+      "@type": "MonetaryAmount",
+      currency: "USD",
+      value: { "@type": "QuantitativeValue", ...(max > min ? { minValue: min, maxValue: max } : { value: min }), unitText },
+    };
+  }
+
+  // The details Google's job search asks for. Returns nothing if one that Google needs is missing, or for a test job
+  function searchDetails(job) {
+    const place = workplace(job);
+    if (!place || !DATE.test(job.posted) || !job.description || /test/i.test(job.id)) return null;
+    const safe = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const bullets = (title, text) => (lines(text).length
+      ? `<p>${title}:</p><ul>${lines(text).map((line) => `<li>${safe(line)}</li>`).join("")}</ul>` : "");
+    const employment = EMPLOYMENT.filter(([, words]) => words.test(job.type)).map(([name]) => name);
+    const pay = salary(job.pay);
+    return {
+      "@context": "https://schema.org",
+      "@type": "JobPosting",
+      title: job.title,
+      description: lines(job.description).map((line) => `<p>${safe(line)}</p>`).join("")
+        + bullets("What you’ll do", job.duties) + bullets("What you’ll need", job.skills),
+      identifier: { "@type": "PropertyValue", name: "SC TECH CONSULTANCY LLC", value: job.id },
+      datePosted: job.posted.slice(0, 10),
+      ...(DATE.test(job.closes) && { validThrough: `${job.closes.slice(0, 10)}T23:59` }),
+      ...(employment.length && { employmentType: employment }),
+      hiringOrganization: {
+        "@type": "Organization",
+        name: "SC TECH CONSULTANCY LLC",
+        sameAs: new URL("/", listUrl).href,
+        logo: new URL("/apple-touch-icon.png", listUrl).href,
+      },
+      ...place,
+      ...(pay && { baseSalary: pay }),
+    };
+  }
+
+  // Only the page of one open job may have these details, so the list and closed jobs have none
+  const searchData = document.createElement("script");
+  searchData.type = "application/ld+json";
+  function setSearchDetails(content) {
+    searchData.remove();
+    if (!content) return;
+    searchData.textContent = JSON.stringify(content);
+    document.head.append(searchData);
+  }
+
   // ---------- List of jobs ----------
   function showList(message) {
     list.querySelector(".jobs").replaceChildren(...jobs.map((job) => {
@@ -105,7 +212,8 @@
     details.hidden = true;
     list.hidden = false;
     document.title = listTitle;
-    canonical.href = listUrl;
+    setAddress(listUrl);
+    setSearchDetails(null);
   }
 
   // ---------- One job ----------
@@ -397,7 +505,8 @@
     list.hidden = true;
     details.hidden = false;
     document.title = `${job.title} | ${listTitle}`;
-    canonical.href = new URL(jobUrl(job), listUrl).href;
+    setAddress(new URL(jobUrl(job), listUrl).href);
+    setSearchDetails(searchDetails(job));
   }
 
   // ---------- Show what the address asks for ----------

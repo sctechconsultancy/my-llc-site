@@ -20,6 +20,79 @@ test("shows the jobs, opens one and goes back", async ({ page }) => {
   await expect(page.locator("#job-details")).toBeHidden();
 });
 
+// ---------- Google's job search ----------
+const googleDetails = (page) => page.locator('script[type="application/ld+json"]');
+const address = (page) => page.locator('link[rel="canonical"]').evaluateAll((links) => links.map((link) => link.href));
+
+test("Google gets the details of an open job, and none on the list", async ({ page }) => {
+  await page.goto("/careers/");
+  await expect(page.locator(".job")).toHaveCount(jobs.length);
+  await expect(googleDetails(page)).toHaveCount(0);
+  expect(await address(page)).toEqual(["https://www.sctechconsultancy.com/careers/"]);
+
+  await page.locator(".job-link").first().click();
+  expect(JSON.parse(await googleDetails(page).textContent())).toEqual({
+    "@context": "https://schema.org",
+    "@type": "JobPosting",
+    title: "Senior Test Developer",
+    description: "<p>First line.</p><p>Second line.</p><p>What you’ll do:</p><ul><li>Build apps</li><li>Test apps</li></ul>"
+      + "<p>What you’ll need:</p><ul><li>Testing</li><li>SQL</li></ul>",
+    identifier: { "@type": "PropertyValue", name: "SC TECH CONSULTANCY LLC", value: "SC-102" },
+    datePosted: "2026-12-28",
+    validThrough: "2027-01-31T23:59",
+    employmentType: ["CONTRACTOR"],
+    hiringOrganization: {
+      "@type": "Organization", name: "SC TECH CONSULTANCY LLC", sameAs: "https://www.sctechconsultancy.com/",
+      logo: "https://www.sctechconsultancy.com/apple-touch-icon.png",
+    },
+    jobLocationType: "TELECOMMUTE",
+    applicantLocationRequirements: { "@type": "Country", name: "USA" },
+    baseSalary: {
+      "@type": "MonetaryAmount", currency: "USD",
+      value: { "@type": "QuantitativeValue", minValue: 60, maxValue: 75, unitText: "HOUR" },
+    },
+  });
+  expect(await address(page)).toEqual([`https://www.sctechconsultancy.com${job}`]);
+
+  await page.goBack();
+  await expect(googleDetails(page)).toHaveCount(0);
+  await page.goto("/careers/?job=GONE-1");
+  await expect(page.locator(".careers-status")).toContainText("no longer open");
+  await expect(googleDetails(page)).toHaveCount(0);
+});
+
+test("Google never gets details the page can't read for sure", async ({ page, outside }) => {
+  const read = async (changes) => {
+    outside.jobs = [{ ...jobs[1], ...changes }];
+    await page.goto(`/careers/?job=${encodeURIComponent(outside.jobs[0].id)}`);
+    await expect(page.locator("#job-details h1")).toBeVisible();
+    return await googleDetails(page).count() ? JSON.parse(await googleDetails(page).textContent()) : null;
+  };
+  const dallas = { addressLocality: "Dallas", addressRegion: "TX", addressCountry: "US" };
+  for (const [location, expected] of [
+    ["Dallas, TX", dallas], ["Dallas, TX, USA", dallas], ["Dallas, Texas", dallas], ["dallas, tx, United States", { ...dallas, addressLocality: "dallas" }],
+    ["Dallas", { addressLocality: "Dallas", addressCountry: "US" }], ["USA", { addressCountry: "US" }],
+    ["Dallas, TX or Austin, TX", null], ["Dallas, TX / Remote", null], ["London, UK", null], ["", null],
+  ]) {
+    const { "@type": type, ...place } = (await read({ location }))?.jobLocation.address ?? {};
+    expect(place, location).toEqual(expected ?? {});
+  }
+  const year = (min, max) => ({ minValue: min, maxValue: max, unitText: "YEAR" });
+  for (const [pay, expected] of [
+    ["$90,000 to $100,000 a year", year(90000, 100000)], ["$90,000 - $100,000 per year", year(90000, 100000)], ["$90-100k a year", year(90000, 100000)],
+    ["$55.50 an hour", { value: 55.5, unitText: "HOUR" }],
+    ["Up to $90,000 a year", null], ["$90,000", null], ["Depends on experience", null], ["$100,000 to $90,000 a year", null],
+  ]) {
+    const { "@type": type, ...amount } = (await read({ pay })).baseSalary?.value ?? {};
+    expect(amount, pay).toEqual(expected ?? {});
+  }
+  expect((await read({ type: "Full-time or part-time" })).employmentType).toEqual(["FULL_TIME", "PART_TIME"]);
+  expect((await read({ type: "Something new" })).employmentType).toBeUndefined();
+  expect((await read({ closes: "soon" })).validThrough).toBeUndefined();
+  expect((await read({ description: "R&D <b>team</b>" })).description).toBe("<p>R&amp;D &lt;b&gt;team&lt;/b&gt;</p>");
+  for (const missing of [{ posted: "" }, { description: "" }, { id: "SC-TEST" }]) expect(await read(missing)).toBeNull();
+});
+
 test("asks the standard questions and the job's own, word for word", async ({ page }) => {
   await page.goto(job);
   await expect(page.locator("legend")).toHaveText([

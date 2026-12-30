@@ -12,6 +12,7 @@
     saving: "Saving…",
     thanks: "Thank you! Your feedback helps us improve. 💙",
     already: "You’ve already rated us today. Thank you! 💙",
+    clientLimit: "Thank you! We’ve reached today’s limit of ratings from your office, so this one wasn’t saved. Please try again tomorrow. 💙",
     error: "Sorry, that didn’t save. Please try again.",
     blocked: "Sorry, the security check didn’t load, so your rating wasn’t saved. An ad blocker or office network may be blocking it. Please try again, or email ",
     limit: "That’s the most we can save. Please check that the end wasn’t cut off.",
@@ -38,6 +39,9 @@
   const client = link.get("c") || "";
   const defaultService = Object.keys(SERVICES).includes(link.get("s")) ? SERVICES[link.get("s")] : "";
   if (client) document.getElementById("rate-who").textContent = TEXT.clientLink;
+
+  // The same for every try from this page. If an answer from the Worker gets lost, sending again can't save the rating twice
+  const visit = crypto.randomUUID?.();
 
   let rating = null;
   let recommend = null;
@@ -264,11 +268,12 @@
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rating, recommend, service, comment, share, client, token: usedToken }),
+        body: JSON.stringify({ rating, recommend, service, comment, share, client, visit, token: usedToken }),
       });
       const result = await response.json();
       if (result.ok) finish(TEXT.thanks);
       else if (result.error === "already_rated") finish(TEXT.already);
+      else if (result.error === "client_limit") finish(TEXT.clientLimit);
       else fail();
     } catch {
       fail();
