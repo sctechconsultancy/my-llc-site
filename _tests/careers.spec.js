@@ -104,14 +104,14 @@ test("a job with scored questions saves the answers, then gives a number for the
   await passBasicQuestions(page, scoredJob);
   await expect(page.locator(".apply-result h2")).toBeFocused();
   await expect(page.locator(emailButton)).toHaveCount(0);
-  await expect(page.locator(".job-answers label")).toHaveText(["Name", "Email", ...scoredJob.scored.map(({ question }) => question)]);
+  await expect(page.locator(".job-answers label")).toHaveText(["Name", "Email", "Phone", ...scoredJob.scored.map(({ question }) => question)]);
   await fillAnswers(page);
   await next(page).dblclick();
 
   await expect(page.locator(".apply-result")).toContainText("Your application number is SC-104-007.");
   expect(outside.messages).toHaveLength(1);
   const { answers, token, ...rest } = outside.messages[0];
-  expect(rest).toEqual({ job: "SC-104", name: "Test Person", email: "test@example.com", website: "" });
+  expect(rest).toEqual({ job: "SC-104", name: "Test Person", email: "test@example.com", phone: "(214) 555-0100", website: "" });
   expect(token).toMatch(/^pass-/);
   expect(JSON.parse(answers)).toEqual([
     { question: "How many years have you tested apps?", answer: "5 years or more" },
@@ -120,7 +120,7 @@ test("a job with scored questions saves the answers, then gives a number for the
   ]);
   const link = await emailLink(page);
   expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104-007)");
-  expect(link.searchParams.get("body")).toContain("Application number: SC-104-007\r\nName: Test Person");
+  expect(link.searchParams.get("body")).toContain("Application number: SC-104-007\r\nName: Test Person\r\nPhone: (214) 555-0100\r\n");
   expect(link.searchParams.get("body")).not.toContain("5 years or more");
 });
 
@@ -152,11 +152,23 @@ test("doesn't save answers until everything is filled in", async ({ page, outsid
   await next(page).click();
   await fillAnswers(page, { email: "test@example" });
   await next(page).click();
+  for (const phone of ["", "   ", "555", "call me", "214-555-01OO"]) {
+    await fillAnswers(page, { phone });
+    await next(page).click();
+  }
   await fillAnswers(page);
   await page.locator("#apply-1").selectOption("");
   await next(page).click();
   expect(outside.messages).toEqual([]);
   await expect(page.locator(emailButton)).toHaveCount(0);
+});
+
+test("accepts usual phone numbers", async ({ page }) => {
+  await passBasicQuestions(page, scoredJob);
+  for (const phone of ["2145550100", "214-555-0100", "+1 (214) 555-0100", "214.555.0100 x12", "+44 20 7946 0958"]) {
+    await page.locator("#apply-phone").fill(phone);
+    expect(await page.locator("#apply-phone").evaluate((field) => field.checkValidity()), phone).toBe(true);
+  }
 });
 
 for (const [name, reply] of [["Google doesn't answer", "down"], ["the Sheet refuses the answers", { ok: false, error: "answers" }]]) {
@@ -168,6 +180,7 @@ for (const [name, reply] of [["Google doesn't answer", "down"], ["the Sheet refu
     await expect(page.locator(".apply-result")).toContainText("couldn’t save your answers");
     const link = await emailLink(page);
     expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104)");
+    expect(link.searchParams.get("body")).toContain("Name: Test Person\r\nPhone: (214) 555-0100\r\n");
     expect(link.searchParams.get("body")).toContain("3. How many years have you tested apps? 5 years or more");
     expect(link.searchParams.get("body")).toContain("4. What is your highest testing certification? Expert & Lead");
     expect(link.href.length).toBeLessThan(2000);

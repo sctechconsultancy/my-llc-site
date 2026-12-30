@@ -116,9 +116,10 @@ async function passBasicQuestions(page, job) {
 }
 
 // Fills in the name, email and the last answer of each scored question
-async function fillAnswers(page, { name = "Test Person", email = "test@example.com" } = {}) {
+async function fillAnswers(page, { name = "Test Person", email = "test@example.com", phone = "(214) 555-0100" } = {}) {
   await page.locator("#apply-name").fill(name);
   await page.locator("#apply-email").fill(email);
+  await page.locator("#apply-phone").fill(phone);
   for (const list of await page.locator(".job-answers select").all()) {
     await list.selectOption({ index: (await list.locator("option").count()) - 1 });
   }

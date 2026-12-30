@@ -110,10 +110,10 @@
 
   // ---------- One job ----------
   // "saved" is what the applicant typed, for jobs that have scored questions. It has a number once the Sheet has saved it
-  function applyLink(subject, job, { number, name = "", answers = [] }) {
+  function applyLink(subject, job, { number, name = "", phone = "", answers = [] }) {
     const link = (list) => {
       const body = `Hello,\r\n\r\nI would like to apply for ${job.title} (${job.id}). My resume is attached.\r\n\r\n`
-        + `${number ? `Application number: ${number}\r\n` : ""}Name: ${name}\r\nPhone:\r\n\r\nMy answers:\r\n${list.join("\r\n")}\r\n`;
+        + `${number ? `Application number: ${number}\r\n` : ""}Name: ${name}\r\nPhone: ${phone}\r\n\r\nMy answers:\r\n${list.join("\r\n")}\r\n`;
       return `mailto:${hrEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     };
     const unsaved = number ? [] : answers.map(({ question, answer }) => `${question} ${answer}`);
@@ -238,7 +238,7 @@
     return make("div", "form-row", text, control);
   }
 
-  // Name, email and the questions with a list of answers. "finish" gets what the page should show next
+  // Name, email, phone and the questions with a list of answers. "finish" gets what the page should show next
   function answersForm(job, finish) {
     const name = make("input");
     Object.assign(name, { type: "text", name: "name", autocomplete: "name", maxLength: 100 });
@@ -246,6 +246,13 @@
     Object.assign(email, {
       type: "email", name: "email", autocomplete: "email", maxLength: 254,
       pattern: "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}", title: "Enter a full email address, such as name@example.com",
+    });
+    // The same rule as "Contact Number" in the contact form
+    const phone = make("input");
+    Object.assign(phone, {
+      type: "tel", name: "phone", autocomplete: "tel", maxLength: 30,
+      pattern: "(?:[+\\(\\)\\.\\- ]*[0-9]){7,15}[+\\(\\)\\.\\- ]*(?:[ ,]*(?:[xX#]|[eE][xX][tT]\\.?) *[0-9]{1,6})?",
+      title: "Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots, and add an extension such as x12.",
     });
     const lists = job.scored.map(({ answers }) => make("select", "",
       new Option("Choose an answer", ""), ...answers.map((answer) => new Option(answer, answer))));
@@ -261,16 +268,17 @@
 
     const form = make("form", "job-answers",
       make("div", "form-pair", field("apply-name", "Name", name), field("apply-email", "Email", email)),
+      field("apply-phone", "Phone", phone),
       ...lists.map((list, i) => field(`apply-${i}`, job.scored[i].question, list)),
       trap,
       box,
-      make("p", "form-note", "We save your name, email and answers when you press Save and Continue. Our ",
+      make("p", "form-note", "We save your name, email, phone number and answers when you press Save and Continue. Our ",
         makeLink("", "/privacy.html#applicants", "Privacy Policy"), " explains how we handle your application."),
       button,
       message);
 
     // A field holding only spaces counts as empty
-    [name, email].forEach((input) => input.addEventListener("change", () => { input.value = input.value.trim(); }));
+    [name, email, phone].forEach((input) => input.addEventListener("change", () => { input.value = input.value.trim(); }));
 
     let check;
     form.addEventListener("submit", async (event) => {
@@ -286,6 +294,7 @@
       const person = {
         name: name.value.trim(),
         email: email.value.trim(),
+        phone: phone.value.trim(),
         website: trap.value,
         answers: job.scored.map(({ question }, i) => ({ question, answer: lists[i].value })),
       };
