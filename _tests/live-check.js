@@ -70,10 +70,16 @@ async function check(name, test) {
     if (!(await response.json()).ok) return `answered ${response.status}`;
   });
 
-  // Many sites turn away robots, so only a page that is really gone counts
+  // Many sites turn away robots, so only a page that is really gone counts.
+  // These sites tell robots "not found" even when the page opens for people, so open those links by hand now and then
+  const NOT_FOR_ROBOTS = ["www.ftc.gov"];
   const outside = new Set(pages.flatMap((address) => [...read(address.endsWith("/") ? `${address}index.html` : address)
     .matchAll(/<a [^>]*href="(https:\/\/[^"]+)"/g)].map(([, link]) => link)));
   for (const link of process.env.SITE ? [] : outside) {
+    if (NOT_FOR_ROBOTS.includes(new URL(link).hostname)) {
+      console.log(`– Link to ${link}: open it by hand, this site turns away automatic checks`);
+      continue;
+    }
     await check(`Link to ${link}`, async () => {
       const status = await get(link).then((response) => response.status, () => 0);
       if (status === 404 || status === 410) return "that page is gone";

@@ -36,6 +36,7 @@ GitHub turns it off after 60 days without any change to the repo, and emails you
 ## What isn't tested
 
 - The Google scripts and Sheets, and the Cloudflare Worker. Send a real test message after changing those.
+- Links to ftc.gov in the security article. That site turns away automatic checks, so open them by hand now and then.
 
 ## Changing the site's wording
 
