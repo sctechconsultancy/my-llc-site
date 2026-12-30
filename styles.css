@@ -750,10 +750,6 @@ h4 {
   resize: vertical;
 }
 
-#other-service {
-  margin-top: 10px;
-}
-
 /* The country code, then the phone number. Below each other when there is no room for both */
 .phone-pair {
   display: flex;

@@ -25,12 +25,13 @@ const service = form.querySelector("#service");
 const asked = new URLSearchParams(location.search).get("service");
 if (Object.hasOwn(services, asked)) service.value = services[asked];
 
-// "Something else" gets a box to type the service, the same as on the rating page
+// "Something else" gets a box to describe the service
 const otherService = form.querySelector("#other-service");
-const showOtherService = () => { otherService.hidden = service.value !== "Something else"; };
+const isOtherService = () => service.value === "Something else";
+const showOtherService = () => { otherService.parentElement.hidden = !isOtherService(); };
 service.addEventListener("change", () => {
   showOtherService();
-  if (!otherService.hidden) otherService.focus();
+  if (isOtherService()) otherService.focus();
 });
 window.addEventListener("pageshow", showOtherService); // a browser can fill in the last choice again after a reload
 
@@ -44,12 +45,14 @@ function tidy(field) {
 }
 textFields.forEach((field) => field.addEventListener("change", () => tidy(field)));
 
-// Say so when the message reaches its limit, because the browser cuts the rest without a word
-const message = form.querySelector("#reason");
-const limitNote = form.querySelector(".limit-note");
-message.addEventListener("input", () => {
-  limitNote.textContent = message.value.length < message.maxLength ? ""
-    : `This form can send up to ${message.maxLength.toLocaleString("en-US")} characters. Please check that the end of your message wasn’t cut off.`;
+// Say so when a text reaches its limit, because the browser cuts the rest without a word
+form.querySelectorAll("textarea").forEach((box) => {
+  const note = box.parentElement.querySelector(".limit-note");
+  box.addEventListener("input", () => {
+    note.textContent = box.value.length < box.maxLength ? ""
+      : `This box can hold up to ${box.maxLength.toLocaleString("en-US")} characters. Please check that the end of your text wasn’t cut off.`;
+  });
+  form.addEventListener("reset", () => { note.textContent = ""; });
 });
 
 function showStatus(text, isError = false) {
@@ -98,15 +101,19 @@ form.addEventListener("submit", async (event) => {
   const fullNumber = phoneNumber.full();
   [data.contact] = data.contact.split(/[ ,]*(?:ext\.?|x|#) */i);
   const company = form.querySelector("#company").value.trim();
-  const serviceName = (!otherService.hidden && otherService.value.trim()) || service.value;
   const details = [
     company && `Company: ${company}`,
-    serviceName && `Service: ${serviceName}`,
+    service.value && `Service: ${service.value}`,
     fullNumber && `Phone: ${fullNumber}`,
     `Location: ${await visitorLocation()}`,
   ].filter(Boolean);
-  // The Google script accepts up to 2,000 characters in all, so the message box stops at 1,700
-  data.reason = `${details.join("\n")}\n\nHow can we help?\n${data.reason}`;
+  // The Google script accepts up to 2,000 characters in all, so the two boxes stop at 200 and 1,500
+  const serviceNeeded = isOtherService() && otherService.value.trim();
+  data.reason = [
+    details.join("\n"),
+    serviceNeeded && `Which service do you need?\n${serviceNeeded}`,
+    `How can we help?\n${data.reason}`,
+  ].filter(Boolean).join("\n\n");
 
   // Stop waiting if the server does not answer
   const controller = new AbortController();
@@ -124,7 +131,6 @@ form.addEventListener("submit", async (event) => {
     if (!result.ok) throw new Error("Not saved");
     form.reset();
     showOtherService();
-    limitNote.textContent = "";
     showStatus("Thank you. We received your message.");
   } catch (error) {
     showStatus(error.name === "AbortError"
