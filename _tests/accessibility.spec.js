@@ -21,7 +21,7 @@ test("a holiday greeting is accessible", async ({ page }) => {
   await scan(page);
 });
 
-test("the box to type another service is accessible", async ({ page }) => {
+test("the box to describe another service is accessible", async ({ page }) => {
   await page.goto("/");
   await page.locator("#service").selectOption("Something else");
   await scan(page);

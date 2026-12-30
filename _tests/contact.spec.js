@@ -91,25 +91,26 @@ test("sends the country code with the phone number", async ({ page, outside }) =
   expect(outside.messages.at(-1).reason).not.toContain("Phone:");
 });
 
-test("Something else gets a box to type the service", async ({ page, outside }) => {
+test("Something else gets a box to describe the service", async ({ page, outside }) => {
   await page.goto("/");
-  const box = page.locator(".contact-form").getByLabel("Type the service");
+  const box = page.locator(".contact-form").getByLabel("Which service do you need?");
   await expect(box).toBeHidden();
-  for (const [choose, typed, line] of [
-    ["Something else", " Website design ", "Service: Website design\n"],
-    ["Something else", "", "Service: Something else\n"],
+  for (const [typed, text] of [
+    [" Website design\nand a new logo ", "Service: Something else\nLocation: Dallas, Texas, US\n\n"
+      + "Which service do you need?\nWebsite design\nand a new logo\n\nHow can we help?\nFirst line\nSecond line"],
+    ["  ", "Service: Something else\nLocation: Dallas, Texas, US\n\nHow can we help?\nFirst line\nSecond line"],
   ]) {
-    await page.locator("#service").selectOption(choose);
+    await page.locator("#service").selectOption("Something else");
     await expect(box).toBeVisible();
     await expect(box).toBeFocused();
     await fill(page, { "other-service": typed });
     await send(page);
     await expect(page.locator(status)).toHaveText(/Thank you/);
-    expect(outside.messages.at(-1).reason).toContain(line);
+    expect(outside.messages.at(-1).reason).toBe(text);
     await expect(box, "hidden again for the next message").toBeHidden();
     await expect(box).toHaveValue("");
   }
-  // Someone who types a service and then picks one from the list gets the one from the list
+  // Someone who describes a service and then picks one from the list gets the one from the list
   await page.locator("#service").selectOption("Something else");
   await box.fill("Website design");
   await page.locator("#service").selectOption("Cybersecurity & Risk Management");
@@ -121,11 +122,30 @@ test("Something else gets a box to type the service", async ({ page, outside }) 
   expect(outside.messages.at(-1).reason).not.toContain("Website design");
 });
 
+test("says so when a text reaches its limit", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#service").selectOption("Something else");
+  for (const [id, limit, shown] of [["other-service", 200, "200"], ["reason", 1500, "1,500"]]) {
+    const note = page.locator(`#${id} + .limit-note`);
+    await page.locator(`#${id}`).fill("A".repeat(limit - 1));
+    await expect(note).toHaveText("");
+    await page.locator(`#${id}`).press("End");
+    await page.locator(`#${id}`).pressSequentially("BC");
+    await expect(page.locator(`#${id}`)).toHaveValue(/AB$/);
+    await expect(note).toContainText(`up to ${shown} characters`);
+  }
+  // Sending clears both notes
+  await fill(page);
+  await send(page);
+  await expect(page.locator(status)).toHaveText(/Thank you/);
+  for (const note of await page.locator(".contact-form .limit-note").all()) await expect(note).toHaveText("");
+});
+
 test("the longest possible message still fits", async ({ page, outside }) => {
   await page.goto("/");
   await page.locator("#service").selectOption("Something else");
   await page.locator("#country").selectOption("AE");
-  await fill(page, { "other-service": "S".repeat(50), company: "C".repeat(80), phone: "12345 67890 12345 x123456", reason: "R".repeat(1700) });
+  await fill(page, { "other-service": "S".repeat(200), company: "C".repeat(80), phone: "12345 67890 12345 x123456", reason: "R".repeat(1500) });
   await send(page);
   await expect(page.locator(status)).toHaveText(/Thank you/);
   // A location has at most 80 characters, and the Google script accepts 2,000 in all
