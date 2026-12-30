@@ -41,7 +41,9 @@ test("search engines get a title, a description and the right address", () => {
       continue;
     }
     expect(html, `${address} description`).toMatch(/<meta name="description" content="[^"]{50,170}"/);
-    expect(html, `${address} canonical`).toContain(`<link rel="canonical" href="https://www.sctechconsultancy.com${address}"`);
+    // On the Careers page careers.js adds it, because each job has its own address
+    if (address === "/careers/") expect(html, `${address} canonical`).not.toContain('rel="canonical"');
+    else expect(html, `${address} canonical`).toContain(`<link rel="canonical" href="https://www.sctechconsultancy.com${address}"`);
     expect(sitemap, "sitemap.xml").toContain(address);
   }
   for (const address of sitemap) expect(pages, "sitemap.xml").toContain(address);
