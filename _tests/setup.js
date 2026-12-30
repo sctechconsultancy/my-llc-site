@@ -120,7 +120,7 @@ async function fillAnswers(page, { name = "Test Person", email = "test@example.c
   await page.locator("#apply-name").fill(name);
   await page.locator("#apply-email").fill(email);
   await page.locator("#apply-phone").fill(phone);
-  for (const list of await page.locator(".job-answers select").all()) {
+  for (const list of await page.locator(".job-answers select:not(#apply-country)").all()) {
     await list.selectOption({ index: (await list.locator("option").count()) - 1 });
   }
 }

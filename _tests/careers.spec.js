@@ -111,7 +111,7 @@ test("a job with scored questions saves the answers, then gives a number for the
   await expect(page.locator(".apply-result")).toContainText("Your application number is SC-104-007.");
   expect(outside.messages).toHaveLength(1);
   const { answers, token, ...rest } = outside.messages[0];
-  expect(rest).toEqual({ job: "SC-104", name: "Test Person", email: "test@example.com", phone: "(214) 555-0100", website: "" });
+  expect(rest).toEqual({ job: "SC-104", name: "Test Person", email: "test@example.com", phone: "+1 (214) 555-0100", website: "" });
   expect(token).toMatch(/^pass-/);
   expect(JSON.parse(answers)).toEqual([
     { question: "How many years have you tested apps?", answer: "5 years or more" },
@@ -120,7 +120,7 @@ test("a job with scored questions saves the answers, then gives a number for the
   ]);
   const link = await emailLink(page);
   expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104-007)");
-  expect(link.searchParams.get("body")).toContain("Application number: SC-104-007\r\nName: Test Person\r\nPhone: (214) 555-0100\r\n");
+  expect(link.searchParams.get("body")).toContain("Application number: SC-104-007\r\nName: Test Person\r\nPhone: +1 (214) 555-0100\r\n");
   expect(link.searchParams.get("body")).not.toContain("5 years or more");
 });
 
@@ -152,7 +152,7 @@ test("doesn't save answers until everything is filled in", async ({ page, outsid
   await next(page).click();
   await fillAnswers(page, { email: "test@example" });
   await next(page).click();
-  for (const phone of ["", "   ", "555", "call me", "214-555-01OO"]) {
+  for (const phone of ["", "   ", "555", "call me", "214-555-01OO", "555-0100", "014-555-0100", "+1 555 0100"]) {
     await fillAnswers(page, { phone });
     await next(page).click();
   }
@@ -163,11 +163,50 @@ test("doesn't save answers until everything is filled in", async ({ page, outsid
   await expect(page.locator(emailButton)).toHaveCount(0);
 });
 
-test("accepts usual phone numbers", async ({ page }) => {
+// Country, what is typed, and what is sent. Someone may also type the country code, or their phone fills it in
+const PHONES = [
+  ["", "2145550100", "+1 2145550100"],
+  ["", " 214-555-0100 ", "+1 214-555-0100"],
+  ["", "214.555.0100 x12", "+1 214.555.0100 x12"],
+  ["", "+1 (214) 555-0100", "+1 (214) 555-0100"],
+  ["", "+12145550100", "+1 2145550100"],
+  ["", "1-214-555-0100", "+1 214-555-0100"],
+  ["CA", "+1 416 555 0100", "+1 416 555 0100"],
+  ["IN", "98765 43210", "+91 98765 43210"],
+  ["", "+91 98765-43210", "+91 98765-43210"],
+  ["", "+44 20 7946 0958", "+44 20 7946 0958"],
+  ["", "0044 20 7946 0958", "+44 20 7946 0958"],
+  ["FK", "27555", "+500 27555"],
+];
+test("the country code goes before the phone number", async ({ page, outside }) => {
   await passBasicQuestions(page, scoredJob);
-  for (const phone of ["2145550100", "214-555-0100", "+1 (214) 555-0100", "214.555.0100 x12", "+44 20 7946 0958"]) {
-    await page.locator("#apply-phone").fill(phone);
-    expect(await page.locator("#apply-phone").evaluate((field) => field.checkValidity()), phone).toBe(true);
+  const country = page.getByLabel("Country code");
+  await expect(country.locator("option:checked")).toHaveText("USA 🇺🇸 +1");
+  const names = await country.locator("option").allTextContents();
+  expect(names).toContain("India 🇮🇳 +91");
+  expect(names).toContain("United Kingdom 🇬🇧 +44");
+  expect(names.length).toBeGreaterThan(200);
+  expect(new Set(names).size, "no country twice").toBe(names.length);
+  for (const name of names) expect(name).toMatch(/^[\p{L}][\p{L} ()’-]+ \p{RI}\p{RI} \+\d{1,3}$/u);
+  // In the page and not only when it is sent, so people see what was chosen
+  await page.locator("#apply-phone").fill("+44 20 7946 0958");
+  await page.locator("#apply-name").focus();
+  await expect(country).toHaveValue("GB");
+  await expect(page.locator("#apply-phone")).toHaveValue("20 7946 0958");
+  expect(outside.messages).toEqual([]);
+});
+
+test("every usual way to type a phone number is saved with its country code", async ({ page, outside }) => {
+  outside.message = "down"; // the email then shows the number too
+  for (const [country, typed, sent] of PHONES) {
+    await passBasicQuestions(page, scoredJob);
+    await fillAnswers(page);
+    if (country) await page.getByLabel("Country code").selectOption(country);
+    await page.locator("#apply-phone").fill(typed);
+    await next(page).click();
+    await expect(page.locator(".apply-result")).toContainText("couldn’t save your answers");
+    expect(outside.messages.at(-1).phone, typed).toBe(sent);
+    expect((await emailLink(page)).searchParams.get("body"), typed).toContain(`Phone: ${sent}\r\n`);
   }
 });
 
@@ -180,7 +219,7 @@ for (const [name, reply] of [["Google doesn't answer", "down"], ["the Sheet refu
     await expect(page.locator(".apply-result")).toContainText("couldn’t save your answers");
     const link = await emailLink(page);
     expect(link.searchParams.get("subject")).toBe("Application: Scored Developer (SC-104)");
-    expect(link.searchParams.get("body")).toContain("Name: Test Person\r\nPhone: (214) 555-0100\r\n");
+    expect(link.searchParams.get("body")).toContain("Name: Test Person\r\nPhone: +1 (214) 555-0100\r\n");
     expect(link.searchParams.get("body")).toContain("3. How many years have you tested apps? 5 years or more");
     expect(link.searchParams.get("body")).toContain("4. What is your highest testing certification? Expert & Lead");
     expect(link.href.length).toBeLessThan(2000);
