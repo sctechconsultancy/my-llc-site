@@ -152,7 +152,7 @@ test("doesn't save answers until everything is filled in", async ({ page, outsid
   await next(page).click();
   await fillAnswers(page, { email: "test@example" });
   await next(page).click();
-  for (const phone of ["", "   ", "555", "call me", "214-555-01OO", "555-0100", "014-555-0100", "+1 555 0100"]) {
+  for (const phone of ["", "   ", "555", "call me", "214-555-01OO", "555-0100", "014-555-0100", "+1 555 0100", "+2145550100", "+999 1234567"]) {
     await fillAnswers(page, { phone });
     await next(page).click();
   }
@@ -177,6 +177,16 @@ const PHONES = [
   ["", "+44 20 7946 0958", "+44 20 7946 0958"],
   ["", "0044 20 7946 0958", "+44 20 7946 0958"],
   ["FK", "27555", "+500 27555"],
+  // The 0 that is only for calls inside the country, and the code typed without a "+"
+  ["IN", "09876543210", "+91 9876543210"],
+  ["IN", "919876543210", "+91 9876543210"],
+  ["IN", "91 98765 43210", "+91 98765 43210"],
+  ["IN", "91987 65432", "+91 91987 65432"], // a real number can start with 91 too
+  ["GB", "07911 123456", "+44 7911 123456"],
+  ["", "+44 (0)7911 123456", "+44 7911 123456"],
+  ["GB", "44 07911 123456", "+44 7911 123456"],
+  ["AE", "0501234567", "+971 501234567"],
+  ["IT", "06 6982", "+39 06 6982"], // Italy keeps its 0
 ];
 test("the country code goes before the phone number", async ({ page, outside }) => {
   await passBasicQuestions(page, scoredJob);
