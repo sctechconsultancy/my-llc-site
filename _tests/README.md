@@ -17,7 +17,7 @@ Merge only when it's green.
 |---|---|
 | `pages.spec.js` | Every page loads and fits 16 screen widths, from small phones to large monitors |
 | `contact.spec.js` | The contact form sends everything once, and keeps the message if sending fails |
-| `careers.spec.js` | The job list, the questions, that the email button needs every answer to be Yes, and that scored answers are saved once |
+| `careers.spec.js` | The job list, the questions, that the email button needs every answer to be Yes, that scored answers are saved once, and that phone numbers get their country code |
 | `rating.spec.js` | The rating page, including random visits with Back and changed answers |
 | `calendar.spec.js` | Every holiday greeting, and the date and time in US Central |
 | `accessibility.spec.js` | An accessibility scan of every page, and Windows high contrast mode |

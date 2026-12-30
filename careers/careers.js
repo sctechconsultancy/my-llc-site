@@ -247,13 +247,8 @@
       type: "email", name: "email", autocomplete: "email", maxLength: 254,
       pattern: "[^@\\s]+@[^@\\s]+\\.[^@\\s]{2,}", title: "Enter a full email address, such as name@example.com",
     });
-    // The same rule as "Contact Number" in the contact form
     const phone = make("input");
-    Object.assign(phone, {
-      type: "tel", name: "phone", autocomplete: "tel", maxLength: 30,
-      pattern: "(?:[+\\(\\)\\.\\- ]*[0-9]){7,15}[+\\(\\)\\.\\- ]*(?:[ ,]*(?:[xX#]|[eE][xX][tT]\\.?) *[0-9]{1,6})?",
-      title: "Enter 7 to 15 digits. You can use spaces, +, -, ( ) and dots, and add an extension such as x12.",
-    });
+    Object.assign(phone, { type: "tel", name: "phone" });
     const lists = job.scored.map(({ answers }) => make("select", "",
       new Option("Choose an answer", ""), ...answers.map((answer) => new Option(answer, answer))));
 
@@ -278,7 +273,8 @@
       message);
 
     // A field holding only spaces counts as empty
-    [name, email, phone].forEach((input) => input.addEventListener("change", () => { input.value = input.value.trim(); }));
+    const phoneNumber = addCountryCodes(phone, "apply-country"); // in phone.js
+    [name, email].forEach((input) => input.addEventListener("change", () => { input.value = input.value.trim(); }));
 
     let check;
     form.addEventListener("submit", async (event) => {
@@ -294,7 +290,7 @@
       const person = {
         name: name.value.trim(),
         email: email.value.trim(),
-        phone: phone.value.trim(),
+        phone: phoneNumber.full(),
         website: trap.value,
         answers: job.scored.map(({ question }, i) => ({ question, answer: lists[i].value })),
       };

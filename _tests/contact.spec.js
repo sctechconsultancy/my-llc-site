@@ -19,7 +19,7 @@ test("sends everything the visitor typed", async ({ page, outside }) => {
     name: "Test Person",
     email: "test@example.com",
     contact: "214.555.0100",
-    reason: "Company: Acme & Co\nService: Cybersecurity & Risk Management\nExtension: 12\n"
+    reason: "Company: Acme & Co\nService: Cybersecurity & Risk Management\nPhone: +1 214.555.0100 ext. 12\n"
       + "Location: Dallas, Texas, US\n\nHow can we help?\nFirst line\nSecond line",
   });
   await expect(page.locator("#reason")).toHaveValue("");
@@ -64,6 +64,44 @@ test("asks for the security check when it hasn't passed", async ({ page, outside
   expect(outside.messages).toEqual([]);
 });
 
+// The Sheet's Contact Number column gets the number without "+", because a Sheet can read it as a formula
+test("sends the country code with the phone number", async ({ page, outside }) => {
+  await page.goto("/");
+  const country = page.locator(".contact-form").getByLabel("Country code");
+  await expect(country.locator("option:checked")).toHaveText("USA 🇺🇸 +1");
+  for (const [choose, typed, column, line] of [
+    ["", "(214) 555-0100", "(214) 555-0100", "+1 (214) 555-0100"],
+    ["", "+12145550100", "2145550100", "+1 2145550100"],
+    ["IN", "98765 43210 x7", "98765 43210", "+91 98765 43210 x7"],
+    ["", "+44 20 7946 0958", "20 7946 0958", "+44 20 7946 0958"],
+  ]) {
+    await fill(page, { phone: typed });
+    if (choose) await country.selectOption(choose);
+    await send(page);
+    await expect(page.locator(status)).toHaveText(/Thank you/);
+    expect(outside.messages.at(-1).contact, typed).toBe(column);
+    expect(outside.messages.at(-1).reason, typed).toContain(`Phone: ${line}\nLocation: `);
+    await expect(country, "USA again for the next message").toHaveValue("US");
+  }
+  // Without a phone number there is no line about it
+  await fill(page);
+  await send(page);
+  await expect(page.locator(status)).toHaveText(/Thank you/);
+  expect(outside.messages.at(-1).contact).toBe("");
+  expect(outside.messages.at(-1).reason).not.toContain("Phone:");
+});
+
+test("the longest possible message still fits", async ({ page, outside }) => {
+  await page.goto("/?service=it-strategy#contact");
+  await page.locator("#country").selectOption("AE");
+  await fill(page, { company: "C".repeat(80), phone: "12345 67890 12345 x123456", reason: "R".repeat(1700) });
+  await send(page);
+  await expect(page.locator(status)).toHaveText(/Thank you/);
+  // A location has at most 80 characters, and the Google script accepts 2,000 in all
+  const { reason } = outside.messages[0];
+  expect(reason.length - reason.match(/Location: (.*)/)[1].length + 80).toBeLessThanOrEqual(2000);
+});
+
 test("accepts usual phone numbers and refuses others", async ({ page }) => {
   await page.goto("/");
   const valid = (text) => page.locator("#phone").evaluate((field, value) => {
@@ -74,5 +112,10 @@ test("accepts usual phone numbers and refuses others", async ({ page }) => {
   for (const number of ["", "214 555 0100", "+1 (214) 555-0100", "214.555.0100 x12", "+91 98765 43210", "214\u2013555\u20130100"]) {
     expect(await valid(number), number).toBe(true);
   }
-  for (const number of ["12345", "call me", "214 555 0100 x"]) expect(await valid(number), number).toBe(false);
+  // The number with +91 chose India, and other countries can have short numbers
+  await expect(page.locator("#country")).toHaveValue("IN");
+  expect(await valid("12345")).toBe(true);
+  for (const number of ["1234", "call me", "98765 43210 x"]) expect(await valid(number), `India: ${number}`).toBe(false);
+  await page.locator("#country").selectOption("US");
+  for (const number of ["12345", "555 0100", "call me", "214 555 0100 x"]) expect(await valid(number), number).toBe(false);
 });

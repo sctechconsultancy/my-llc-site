@@ -24,18 +24,12 @@ const services = {
 const asked = new URLSearchParams(location.search).get("service");
 if (Object.hasOwn(services, asked)) form.querySelector("#service").value = services[asked];
 
-// Tidy a field when the visitor leaves it, so a field holding only spaces counts as empty.
-// Phone numbers copied from a phone's contacts can hold invisible characters and special dashes
-const textFields = form.querySelectorAll("#name, #email, #phone, #reason");
+const phoneNumber = addCountryCodes(form.querySelector("#phone"), "country"); // in phone.js
+
+// Tidy a field when the visitor leaves it, so a field holding only spaces counts as empty
+const textFields = form.querySelectorAll("#name, #email, #reason");
 function tidy(field) {
-  let text = field.value;
-  if (field.id === "phone") {
-    text = text
-      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "")
-      .replace(/[\u2010-\u2015\u2212]/g, "-")
-      .replace(/\s/g, " ");
-  }
-  text = text.trim();
+  const text = field.value.trim();
   if (text !== field.value) field.value = text;
 }
 textFields.forEach((field) => field.addEventListener("change", () => tidy(field)));
@@ -73,6 +67,7 @@ async function visitorLocation() {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   textFields.forEach(tidy);
+  phoneNumber.tidy();
   if (!form.reportValidity()) return;
 
   // Turnstile adds this hidden field once the visitor passes the check
@@ -85,17 +80,19 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   showStatus("Sending...");
 
-  // Company, service, extension and location go at the top of the message, so the Google script needs no change.
+  // Company, service, full phone number and location go at the top of the message, so the Google script needs no change.
+  // The Contact Number column gets the number without its country code and extension, because a Sheet can read
+  // "+1 (214) 555-0100" as a formula and show an error.
   // A formula in the Sheet copies the "Location: " line to its own column, so keep that wording
   const data = Object.fromEntries(new FormData(form));
-  const [number, extension] = data.contact.split(/[ ,]*(?:ext\.?|x|#) */i);
-  data.contact = number;
+  const fullNumber = phoneNumber.full();
+  [data.contact] = data.contact.split(/[ ,]*(?:ext\.?|x|#) */i);
   const company = form.querySelector("#company").value.trim();
   const service = form.querySelector("#service").value;
   const details = [
     company && `Company: ${company}`,
     service && `Service: ${service}`,
-    extension && `Extension: ${extension}`,
+    fullNumber && `Phone: ${fullNumber}`,
     `Location: ${await visitorLocation()}`,
   ].filter(Boolean);
   // The Google script accepts up to 2,000 characters in all, so the message box stops at 1,700

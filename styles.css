@@ -750,6 +750,22 @@ h4 {
   resize: vertical;
 }
 
+/* The country code, then the phone number. Below each other when there is no room for both */
+.phone-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.phone-pair select {
+  flex: 1 1 11em;
+  text-overflow: ellipsis;
+}
+
+.phone-pair input {
+  flex: 2 1 11em;
+}
+
 .cf-turnstile {
   margin-bottom: 20px;
 }
